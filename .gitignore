@@ -1,14 +1,55 @@
 # macOS
 .DS_Store
 
-# Firebase backend (firebase/)
-firebase/functions/node_modules/
-firebase/functions/lib/
-firebase/.firebase/
-*-debug.log
-*.log
-
-# Local, not committed
+# Agents
 CLAUDE.local.md
+.claude/skills/
+.agents/
+
+# Local
 mvp-specs.md
 specs.md
+
+# Firebase
+firebase/.firebase/
+.dataconnect
+
+# Cloud Functions
+firebase/functions/lib/
+firebase/functions/typings/
+firebase/functions/**/*.local
+
+# Node.js
+**/node_modules/
+firebase/.npm
+firebase/.eslintcache
+firebase/.node_repl_history
+*.tgz
+.yarn-integrity
+.lock-wscript
+bower_components
+build/Release
+
+# Environment variables
+.env
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+firebase-debug.log*
+firebase-debug.*.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Test coverage
+coverage
+lib-cov
+.nyc_output
+.grunt
