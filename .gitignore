@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Firebase backend (firebase/)
+firebase/functions/node_modules/
+firebase/functions/lib/
+firebase/.firebase/
+*-debug.log
+*.log
+
+# Local, not committed
+CLAUDE.local.md
+mvp-specs.md
+specs.md

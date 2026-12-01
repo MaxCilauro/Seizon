@@ -1,0 +1,1 @@
+# Seizon — project conventions
