@@ -1,4 +1,21 @@
 {
-  "indexes": [],
-  "fieldOverrides": []
+    "indexes": [
+        {
+            "collectionGroup": "calls",
+            "queryScope": "COLLECTION",
+            "fields": [
+                { "fieldPath": "status", "order": "ASCENDING" },
+                { "fieldPath": "requestedAt", "order": "DESCENDING" }
+            ]
+        },
+        {
+            "collectionGroup": "presses",
+            "queryScope": "COLLECTION",
+            "fields": [
+                { "fieldPath": "kind", "order": "ASCENDING" },
+                { "fieldPath": "receivedAt", "order": "DESCENDING" }
+            ]
+        }
+    ],
+    "fieldOverrides": []
 }

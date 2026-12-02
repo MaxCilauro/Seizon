@@ -1,6 +1,54 @@
 {
-  "rules": {
-    ".read": false,
-    ".write": false
-  }
+    "rules": {
+        ".read": false,
+        ".write": false,
+        "devices": {
+            "$channelSecret": {
+                "toDevice": {
+                    ".read": "root.child('deviceMap').child($channelSecret).exists()"
+                },
+                "fromDevice": {
+                    "events": {
+                        "$eventIdentifier": {
+                            ".write": "root.child('deviceMap').child($channelSecret).exists() && newData.exists() && (!data.exists() || data.child('type').val() === newData.child('type').val())",
+                            ".validate": "newData.hasChildren(['type'])",
+                            "type": {
+                                ".validate": "newData.val() === 'press'"
+                            },
+                            "$other": {
+                                ".validate": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "claims": {
+            ".indexOn": [
+                "metadata/householdIdentifier"
+            ],
+            "$claimToken": {
+                "request": {
+                    ".write": "!data.exists() && root.child('claims').child($claimToken).child('metadata/expiresAt').val() > now",
+                    ".validate": "newData.hasChildren(['hardwareAddress', 'firmwareVersion'])",
+                    "hardwareAddress": {
+                        ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{12}$/)"
+                    },
+                    "firmwareVersion": {
+                        ".validate": "newData.isString() && newData.val().matches(/^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}$/)"
+                    },
+                    "$other": {
+                        ".validate": false
+                    }
+                },
+                "response": {
+                    ".read": true
+                },
+                "acknowledged": {
+                    ".write": "!data.exists() && data.parent().child('response').exists()",
+                    ".validate": "newData.val() === true"
+                }
+            }
+        }
+    }
 }
