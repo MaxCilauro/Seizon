@@ -30,5 +30,12 @@ module.exports = {
         "import/no-unresolved": 0,
         "indent": ["error", 4],
         "object-curly-spacing": ["error", "always"],
+        "object-curly-newline": ["error", {
+            ObjectExpression: {
+                minProperties: 3,
+                multiline: true,
+                consistent: true,
+            },
+        }],
     },
 };

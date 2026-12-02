@@ -62,11 +62,14 @@ beforeEach(async () => {
                 .set({ createdAt: new Date() });
         }
 
-        await firestore.doc(`${householdPath}/secrets/document`)
+        await firestore
+            .doc(`${householdPath}/secrets/document`)
             .set({ createdAt: new Date() });
-        await firestore.doc("buttonSecrets/button")
+        await firestore
+            .doc("buttonSecrets/button")
             .set({ channelSecret: "channelSecret", householdIdentifier });
-        await firestore.doc("hardware/a1b2c3d4e5f6")
+        await firestore
+            .doc("hardware/a1b2c3d4e5f6")
             .set({ householdIdentifier, buttonIdentifier: "button" });
         await firestore.doc(adminTokenPath).set(validNotificationToken);
     });

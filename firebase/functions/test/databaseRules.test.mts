@@ -143,7 +143,7 @@ test("a press event with extra keys is rejected", async () => {
 test("a press event cannot be deleted by the button", async () => {
     const eventReference = buttonDatabase()
         .ref(`devices/${knownChannelSecret}/fromDevice/events/1-1`);
-        
+
     await assertSucceeds(eventReference.set({ type: "press" }));
     await assertFails(eventReference.remove());
 });
