@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
     formatClockTime,
     formatDuration,
+    isValidTimezone,
 } from "../../lib/shared/timeFormatting.js";
 
 test("clock time is shown in the household timezone", () => {
@@ -28,4 +29,14 @@ test("durations leave out zero parts", () => {
 
 test("a zero duration is shown as 0 s", () => {
     assert.equal(formatDuration(0), "0 s");
+});
+
+test("IANA timezones are valid", () => {
+    assert.equal(isValidTimezone("Europe/Madrid"), true);
+    assert.equal(isValidTimezone("UTC"), true);
+});
+
+test("unknown timezones are invalid", () => {
+    assert.equal(isValidTimezone("Mars/Olympus"), false);
+    assert.equal(isValidTimezone(""), false);
 });

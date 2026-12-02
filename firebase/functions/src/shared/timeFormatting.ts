@@ -9,6 +9,16 @@ export const formatClockTime = (instant: Date, timezone: string): string =>
         timeZone: timezone,
     }).format(instant);
 
+export const isValidTimezone = (timezone: string): boolean => {
+    try {
+        new Intl.DateTimeFormat("en-GB", { timeZone: timezone });
+
+        return true;
+    } catch {
+        return false;
+    }
+};
+
 export const formatDuration = (durationSeconds: number): string => {
     const hours = Math.floor(durationSeconds / SECONDS_PER_HOUR);
     const minutes = Math.floor(

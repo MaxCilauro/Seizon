@@ -6,6 +6,7 @@
         "build:watch": "tsc --watch",
         "test": "npm run build && node --test \"test/shared/*.test.mts\"",
         "test:rules": "firebase emulators:exec --only database,firestore --project demo-seizon \"node --test test/*.test.mts\"",
+        "test:functions": "npm run build && firebase emulators:exec --only database,firestore --project demo-seizon \"node --test test/functions/*.test.mts\"",
         "serve": "npm run build && firebase emulators:start --only functions",
         "shell": "npm run build && firebase functions:shell",
         "start": "npm run shell",

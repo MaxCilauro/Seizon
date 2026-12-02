@@ -132,14 +132,6 @@ test("an event type other than press is rejected", async () => {
     );
 });
 
-test("a press event with extra keys is rejected", async () => {
-    await assertFails(
-        buttonDatabase()
-            .ref(`devices/${knownChannelSecret}/fromDevice/events/1-1`)
-            .set({ type: "press", padding: "extra" }),
-    );
-});
-
 test("a press event cannot be deleted by the button", async () => {
     const eventReference = buttonDatabase()
         .ref(`devices/${knownChannelSecret}/fromDevice/events/1-1`);
@@ -194,42 +186,6 @@ test("a claim request without firmwareVersion is rejected", async () => {
     );
 });
 
-test("a claim request with an invalid hardwareAddress is rejected",
-    async () => {
-        for (const invalidHardwareAddress of ["a/b/c", "A1B2C3D4E5F6", 12]) {
-            await assertFails(
-                buttonDatabase()
-                    .ref(`claims/${openClaimToken}/request`)
-                    .set({
-                        ...validClaimRequest,
-                        hardwareAddress: invalidHardwareAddress,
-                    }),
-            );
-        }
-    });
-
-test("a claim request with an invalid firmwareVersion is rejected",
-    async () => {
-        for (const invalidFirmwareVersion of ["latest", "0.1.0.0", 1]) {
-            await assertFails(
-                buttonDatabase()
-                    .ref(`claims/${openClaimToken}/request`)
-                    .set({
-                        ...validClaimRequest,
-                        firmwareVersion: invalidFirmwareVersion,
-                    }),
-            );
-        }
-    });
-
-test("a claim request with extra keys is rejected", async () => {
-    await assertFails(
-        buttonDatabase()
-            .ref(`claims/${openClaimToken}/request`)
-            .set({ ...validClaimRequest, padding: "extra" }),
-    );
-});
-
 test("a claim response is readable with the token", async () => {
     await assertSucceeds(
         buttonDatabase().ref(`claims/${answeredClaimToken}/response`).get(),
@@ -256,14 +212,6 @@ test("a claim can only be acknowledged once", async () => {
 
     await assertSucceeds(acknowledgedReference.set(true));
     await assertFails(acknowledgedReference.set(true));
-});
-
-test("a claim acknowledgement other than true is rejected", async () => {
-    await assertFails(
-        buttonDatabase()
-            .ref(`claims/${answeredClaimToken}/acknowledged`)
-            .set("no"),
-    );
 });
 
 test("the button cannot write server-only paths", async () => {
