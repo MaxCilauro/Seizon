@@ -50,15 +50,18 @@ before(async () => {
 beforeEach(async () => {
     await testEnvironment.withSecurityRulesDisabled(async (adminContext) => {
         const firestore = adminContext.firestore();
+
         await firestore.doc(householdPath).set({
             name: "My household",
             adminUserIdentifiers: [adminUserIdentifier],
         });
+
         for (const subcollectionName of householdSubcollectionNames) {
             await firestore
                 .doc(`${householdPath}/${subcollectionName}/document`)
                 .set({ createdAt: new Date() });
         }
+
         await firestore.doc(`${householdPath}/secrets/document`)
             .set({ createdAt: new Date() });
         await firestore.doc("buttonSecrets/button")

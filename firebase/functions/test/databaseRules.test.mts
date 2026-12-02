@@ -111,6 +111,7 @@ test("a known channel can write a press event", async () => {
 test("a press event can be rewritten by a retried send", async () => {
     const eventReference = buttonDatabase()
         .ref(`devices/${knownChannelSecret}/fromDevice/events/1-1`);
+
     await assertSucceeds(eventReference.set({ type: "press" }));
     await assertSucceeds(eventReference.set({ type: "press" }));
 });
@@ -142,6 +143,7 @@ test("a press event with extra keys is rejected", async () => {
 test("a press event cannot be deleted by the button", async () => {
     const eventReference = buttonDatabase()
         .ref(`devices/${knownChannelSecret}/fromDevice/events/1-1`);
+        
     await assertSucceeds(eventReference.set({ type: "press" }));
     await assertFails(eventReference.remove());
 });
@@ -179,6 +181,7 @@ test("a claim request is rejected after expiry", async () => {
 test("a claim request can only be written once", async () => {
     const requestReference = buttonDatabase()
         .ref(`claims/${openClaimToken}/request`);
+
     await assertSucceeds(requestReference.set(validClaimRequest));
     await assertFails(requestReference.set(validClaimRequest));
 });
@@ -250,6 +253,7 @@ test("a claim cannot be acknowledged before the response", async () => {
 test("a claim can only be acknowledged once", async () => {
     const acknowledgedReference = buttonDatabase()
         .ref(`claims/${answeredClaimToken}/acknowledged`);
+
     await assertSucceeds(acknowledgedReference.set(true));
     await assertFails(acknowledgedReference.set(true));
 });
@@ -280,6 +284,7 @@ test("the button cannot write server-only paths", async () => {
                 buttonIdentifier: "button",
             }),
     ];
+
     for (const serverOnlyWrite of serverOnlyWrites) {
         await assertFails(serverOnlyWrite());
     }
