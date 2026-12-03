@@ -17,14 +17,6 @@ const householdSubcollectionNames = [
     "presses",
     "pendingClaims",
 ];
-const adminTokenPath =
-    `users/${adminUserIdentifier}/notificationTokens/installation`;
-const validNotificationToken = {
-    token: "token",
-    platform: "ios",
-    appVersion: "0.1.0",
-    updatedAt: new Date(),
-};
 
 let testEnvironment: RulesTestEnvironment;
 
@@ -71,7 +63,6 @@ beforeEach(async () => {
         await firestore
             .doc("hardware/a1b2c3d4e5f6")
             .set({ householdIdentifier, buttonIdentifier: "button" });
-        await firestore.doc(adminTokenPath).set(validNotificationToken);
     });
 });
 
@@ -148,21 +139,11 @@ test("button secrets and hardware are private", async () => {
     await assertFails(adminFirestore().doc("hardware/a1b2c3d4e5f6").get());
 });
 
-test("a user can read and write their notification tokens", async () => {
-    await assertSucceeds(adminFirestore().doc(adminTokenPath).get());
-    await assertSucceeds(
-        adminFirestore().doc(adminTokenPath).set(validNotificationToken),
-    );
-    await assertSucceeds(adminFirestore().doc(adminTokenPath).delete());
-});
+test("users have no documents of their own", async () => {
+    const userDocumentPath = `users/${adminUserIdentifier}/anything/document`;
 
-test("a user cannot touch another user's notification tokens", async () => {
-    await assertFails(strangerFirestore().doc(adminTokenPath).get());
+    await assertFails(adminFirestore().doc(userDocumentPath).get());
     await assertFails(
-        strangerFirestore().doc(adminTokenPath).set(validNotificationToken),
+        adminFirestore().doc(userDocumentPath).set({ createdAt: new Date() }),
     );
-});
-
-test("a signed-out user cannot touch notification tokens", async () => {
-    await assertFails(signedOutFirestore().doc(adminTokenPath).get());
 });

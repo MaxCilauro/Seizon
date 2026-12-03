@@ -2,7 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { firestore } from "../shared/firebaseAdmin";
 import { requireSignedInUser } from "../shared/householdAccess";
-import { isValidTimezone } from "../shared/timeFormatting";
+import { isValidTimezone } from "../shared/timezones";
 
 const HOUSEHOLD_NAME = "My household";
 const DEFAULT_WINDOW_MINUTES = 15;
