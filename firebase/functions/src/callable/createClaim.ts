@@ -1,10 +1,11 @@
 import { Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { onCall } from "firebase-functions/v2/https";
 import type { ClaimMetadata } from "../shared/claimMetadata";
 import { pendingClaimPath } from "../shared/claimMetadata";
 import { firestore, realtimeDatabase } from "../shared/firebaseAdmin";
 import {
     requireHouseholdAdmin,
+    requireNonEmptyString,
     requireSignedInUser,
 } from "../shared/householdAccess";
 import { createSecretToken } from "../shared/randomIdentifiers";
@@ -37,14 +38,10 @@ const deleteOlderClaims = async (householdIdentifier: string) => {
 
 export const createClaim = onCall<CreateClaimInput>(async (request) => {
     const userIdentifier = requireSignedInUser(request);
-    const householdIdentifier = request.data?.householdIdentifier;
-
-    if (typeof householdIdentifier !== "string" || householdIdentifier === "") {
-        throw new HttpsError(
-            "invalid-argument",
-            "householdIdentifier is required.",
-        );
-    }
+    const householdIdentifier = requireNonEmptyString(
+        request.data?.householdIdentifier,
+        "householdIdentifier",
+    );
 
     const householdReference = firestore.doc(
         `households/${householdIdentifier}`,

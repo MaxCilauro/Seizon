@@ -33,3 +33,11 @@ export const requireHouseholdAdmin = (
 
     return household;
 };
+
+export const requireNonEmptyString = (value: unknown, name: string): string => {
+    if (typeof value !== "string" || value === "") {
+        throw new HttpsError("invalid-argument", `${name} is required.`);
+    }
+
+    return value;
+};

@@ -1,83 +1,15 @@
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
-import { after, test } from "node:test";
-import {
-    createClaim,
-    ensureHousehold,
-    onClaimAck,
-    onClaimRequest,
-} from "../../lib/index.js";
+import { randomUUID } from "node:crypto";
+import { test } from "node:test";
+import { onClaimRequest } from "../../lib/index.js";
 import { firestore, realtimeDatabase } from "../../lib/shared/firebaseAdmin.js";
-
-interface ClaimResult {
-    claimToken: string;
-    claimIdentifier: string;
-    expiresAt: number;
-}
-
-const callAsUser = (
-    callable: { run: (request: never) => unknown },
-    userIdentifier: string | undefined,
-    data: object,
-) =>
-    callable.run({
-        data,
-        auth: userIdentifier ? { uid: userIdentifier } : undefined,
-    } as never);
-
-const newHousehold = async () => {
-    const userIdentifier = `user-${randomUUID()}`;
-    const { householdIdentifier } = await callAsUser(
-        ensureHousehold,
-        userIdentifier,
-        { timezone: "Europe/Madrid" },
-    ) as { householdIdentifier: string };
-
-    return { userIdentifier, householdIdentifier };
-};
-
-const newClaim = (userIdentifier: string, householdIdentifier: string) =>
-    callAsUser(
-        createClaim,
-        userIdentifier,
-        { householdIdentifier },
-    ) as Promise<ClaimResult>;
-
-after(() => realtimeDatabase.goOffline());
-
-const newHardwareAddress = () => randomBytes(6).toString("hex");
-
-const runTrigger = async (
-    trigger: { run: (event: never) => unknown },
-    claimToken: string,
-    childName: string,
-) => {
-    const snapshot = await realtimeDatabase
-        .ref(`claims/${claimToken}/${childName}`)
-        .get();
-
-    await trigger.run({
-        params: { claimToken },
-        data: snapshot,
-        time: new Date().toISOString(),
-    } as never);
-};
-
-const playButtonClaim = async (claimToken: string, hardwareAddress: string) => {
-    await realtimeDatabase
-        .ref(`claims/${claimToken}/request`)
-        .set({ hardwareAddress, firmwareVersion: "0.1.0" });
-    await runTrigger(onClaimRequest, claimToken, "request");
-
-    const response = await realtimeDatabase
-        .ref(`claims/${claimToken}/response/channelSecret`)
-        .get();
-
-    await realtimeDatabase.ref(`claims/${claimToken}/acknowledged`).set(true);
-    await runTrigger(onClaimAck, claimToken, "acknowledged");
-
-    return response.val() as string;
-};
+import {
+    newClaim,
+    newHardwareAddress,
+    newHousehold,
+    playButtonClaim,
+    runTrigger,
+} from "./testHelpers.mts";
 
 const pendingClaim = (householdIdentifier: string, claimIdentifier: string) =>
     firestore

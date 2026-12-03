@@ -96,7 +96,7 @@ if [[ "${channelSecret}" == "null" ]]; then
     exit 1
 fi
 
-echo "channelSecret received (${#channelSecret} characters)"
+echo "channelSecret: ${channelSecret}"
 
 step "Button: PUT /claims/{claimToken}/acknowledged"
 
