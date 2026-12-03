@@ -5,6 +5,7 @@
 #   scripts/simulateCall.sh stream <channelSecret>
 #   scripts/simulateCall.sh request [windowMinutes]
 #   scripts/simulateCall.sh cancel <callIdentifier>
+#   scripts/simulateCall.sh press <channelSecret> [eventIdentifier]
 # request and cancel act as SEIZON_ADMIN_TOKEN (printed by simulateButtonClaim.sh).
 
 set -euo pipefail
@@ -51,8 +52,18 @@ cancel)
         jq '.result // .'
     ;;
 
+press)
+    channelSecret="${2:?channelSecret is required}"
+    eventIdentifier="${3:-sim-$(date +%s)}"
+    curl --silent --fail-with-body --request PUT \
+        --data '{"type": "press"}' \
+        "${databaseHost}/devices/${channelSecret}/fromDevice/events/${eventIdentifier}.json?ns=${databaseNamespace}"
+    echo
+    echo "eventIdentifier: ${eventIdentifier}"
+    ;;
+
 *)
-    sed -n '2,8p' "$0"
+    sed -n '2,9p' "$0"
     exit 1
     ;;
 esac

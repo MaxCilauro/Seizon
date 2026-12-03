@@ -1,39 +1,19 @@
 import { HttpsError } from "firebase-functions/v2/https";
-import { Timestamp } from "firebase-admin/firestore";
 import type {
     DocumentReference,
+    Timestamp,
     Transaction,
 } from "firebase-admin/firestore";
 import { firestore, realtimeDatabase } from "../shared/firebaseAdmin";
-
-export const ANSWER_TOLERANCE_SECONDS = 10;
-
-const MILLISECONDS_PER_SECOND = 1000;
-
-export type CallStatus = "ringing" | "answered" | "cancelled" | "expired";
+import type { Call } from "./callTiming";
+import { MILLISECONDS_PER_SECOND, answerDeadline } from "./callTiming";
 
 export type ButtonCallState = "open" | "closed";
-
-export interface Call {
-    requestedAt: Timestamp;
-    windowMinutes: number;
-    windowEndsAt: Timestamp;
-    status: CallStatus;
-}
 
 export interface CurrentButton {
     buttonIdentifier: string;
     channelSecret: string;
 }
-
-export const answerDeadline = (call: Call): Timestamp =>
-    Timestamp.fromMillis(
-        call.windowEndsAt.toMillis() +
-        ANSWER_TOLERANCE_SECONDS * MILLISECONDS_PER_SECOND,
-    );
-
-export const isPastAnswerDeadline = (call: Call, instant: Timestamp) =>
-    instant.toMillis() > answerDeadline(call).toMillis();
 
 export const expireCall = (
     transaction: Transaction,

@@ -46,21 +46,31 @@ after(() => realtimeDatabase.goOffline());
 
 export const newHardwareAddress = () => randomBytes(6).toString("hex");
 
-export const runTrigger = async (
+export const runDatabaseTrigger = async (
+    trigger: { run: (event: never) => unknown },
+    path: string,
+    params: Record<string, string>,
+    time = new Date(),
+) => {
+    const snapshot = await realtimeDatabase.ref(path).get();
+
+    await trigger.run({
+        params,
+        data: snapshot,
+        time: time.toISOString(),
+    } as never);
+};
+
+export const runClaimTrigger = (
     trigger: { run: (event: never) => unknown },
     claimToken: string,
     childName: string,
-) => {
-    const snapshot = await realtimeDatabase
-        .ref(`claims/${claimToken}/${childName}`)
-        .get();
-
-    await trigger.run({
-        params: { claimToken },
-        data: snapshot,
-        time: new Date().toISOString(),
-    } as never);
-};
+) =>
+    runDatabaseTrigger(
+        trigger,
+        `claims/${claimToken}/${childName}`,
+        { claimToken },
+    );
 
 export const playButtonClaim = async (
     claimToken: string,
@@ -69,14 +79,14 @@ export const playButtonClaim = async (
     await realtimeDatabase
         .ref(`claims/${claimToken}/request`)
         .set({ hardwareAddress, firmwareVersion: "0.1.0" });
-    await runTrigger(onClaimRequest, claimToken, "request");
+    await runClaimTrigger(onClaimRequest, claimToken, "request");
 
     const response = await realtimeDatabase
         .ref(`claims/${claimToken}/response/channelSecret`)
         .get();
 
     await realtimeDatabase.ref(`claims/${claimToken}/acknowledged`).set(true);
-    await runTrigger(onClaimAck, claimToken, "acknowledged");
+    await runClaimTrigger(onClaimAck, claimToken, "acknowledged");
 
     return response.val() as string;
 };

@@ -8,7 +8,7 @@ import {
     newHardwareAddress,
     newHousehold,
     playButtonClaim,
-    runTrigger,
+    runClaimTrigger,
 } from "./testHelpers.mts";
 
 const pendingClaim = (householdIdentifier: string, claimIdentifier: string) =>
@@ -145,7 +145,7 @@ test("an expired claim fails without a response", async () => {
             hardwareAddress: newHardwareAddress(),
             firmwareVersion: "0.1.0",
         });
-    await runTrigger(onClaimRequest, claim.claimToken, "request");
+    await runClaimTrigger(onClaimRequest, claim.claimToken, "request");
 
     const pending = await pendingClaim(
         householdIdentifier,

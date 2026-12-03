@@ -1,7 +1,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import type { Call } from "../calls/callLifecycle";
 import { findCurrentButton, writeButtonCall } from "../calls/callLifecycle";
+import type { Call } from "../calls/callTiming";
 import { firestore } from "../shared/firebaseAdmin";
 import {
     requireHouseholdAdmin,
