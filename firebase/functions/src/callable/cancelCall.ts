@@ -1,6 +1,9 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { findCurrentButton, writeButtonCall } from "../calls/callLifecycle";
+import {
+    findCurrentButton,
+    markCallCancelled,
+    writeButtonCall,
+} from "../calls/callLifecycle";
 import type { Call } from "../calls/callTiming";
 import { firestore } from "../shared/firebaseAdmin";
 import {
@@ -51,10 +54,7 @@ export const cancelCall = onCall<CancelCallInput>(async (request) => {
                 );
             }
 
-            transaction.update(callReference, {
-                status: "cancelled",
-                cancelledAt: FieldValue.serverTimestamp(),
-            });
+            markCallCancelled(transaction, callReference);
 
             if (household.activeCallIdentifier === callIdentifier) {
                 transaction.update(householdReference, {

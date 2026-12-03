@@ -1,9 +1,10 @@
-import { HttpsError } from "firebase-functions/v2/https";
+import { FieldValue } from "firebase-admin/firestore";
 import type {
     DocumentReference,
     Timestamp,
     Transaction,
 } from "firebase-admin/firestore";
+import { HttpsError } from "firebase-functions/v2/https";
 import { firestore, realtimeDatabase } from "../shared/firebaseAdmin";
 import type { Call } from "./callTiming";
 import { MILLISECONDS_PER_SECOND, answerDeadline } from "./callTiming";
@@ -24,6 +25,57 @@ export const expireCall = (
         status: "expired",
         expiredAt: answerDeadline(call),
     });
+
+export const markCallCancelled = (
+    transaction: Transaction,
+    callReference: DocumentReference,
+) =>
+    transaction.update(callReference, {
+        status: "cancelled",
+        cancelledAt: FieldValue.serverTimestamp(),
+    });
+
+export interface RingingCall {
+    householdReference: DocumentReference;
+    callReference: DocumentReference;
+}
+
+export const findRingingCall = async (
+    transaction: Transaction,
+    householdIdentifier: string,
+): Promise<RingingCall | null> => {
+    const householdReference = firestore.doc(
+        `households/${householdIdentifier}`,
+    );
+    const household = await transaction.get(householdReference);
+    const callIdentifier: string | null | undefined =
+        household.get("activeCallIdentifier");
+
+    if (!callIdentifier) {
+        return null;
+    }
+
+    const callReference = householdReference
+        .collection("calls")
+        .doc(callIdentifier);
+    const call = await transaction.get(callReference);
+
+    if (call.get("status") !== "ringing") {
+        return null;
+    }
+
+    return { householdReference, callReference };
+};
+
+export const cancelRingingCall = (
+    transaction: Transaction,
+    ringingCall: RingingCall,
+) => {
+    markCallCancelled(transaction, ringingCall.callReference);
+    transaction.update(ringingCall.householdReference, {
+        activeCallIdentifier: null,
+    });
+};
 
 export const findCurrentButton = async (
     transaction: Transaction,

@@ -91,11 +91,32 @@ export const playButtonClaim = async (
     return response.val() as string;
 };
 
-export const newHouseholdWithButton = async () => {
-    const { userIdentifier, householdIdentifier } = await newHousehold();
+export const claimHardware = async (
+    userIdentifier: string,
+    householdIdentifier: string,
+    hardwareAddress: string,
+) => {
     const claim = await newClaim(userIdentifier, householdIdentifier);
     const channelSecret = await playButtonClaim(
         claim.claimToken,
+        hardwareAddress,
+    );
+    const deviceMapEntry = await realtimeDatabase
+        .ref(`deviceMap/${channelSecret}`)
+        .get();
+
+    return {
+        channelSecret,
+        buttonIdentifier: deviceMapEntry.child("buttonIdentifier").val() as
+            string,
+    };
+};
+
+export const newHouseholdWithButton = async () => {
+    const { userIdentifier, householdIdentifier } = await newHousehold();
+    const { channelSecret } = await claimHardware(
+        userIdentifier,
+        householdIdentifier,
         newHardwareAddress(),
     );
 

@@ -1,6 +1,11 @@
 import { FieldValue } from "firebase-admin/firestore";
+import type {
+    DocumentSnapshot,
+    Transaction,
+} from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { onValueCreated } from "firebase-functions/v2/database";
+import { cancelRingingCall, findRingingCall } from "../calls/callLifecycle";
 import type { ClaimMetadata } from "../shared/claimMetadata";
 import { pendingClaimPath } from "../shared/claimMetadata";
 import { firestore, realtimeDatabase } from "../shared/firebaseAdmin";
@@ -12,11 +17,75 @@ interface ClaimRequest {
     firmwareVersion: string;
 }
 
+type RemovedReason = "replaced" | "claimedElsewhere";
+
+interface ButtonToRemove {
+    householdIdentifier: string;
+    buttonIdentifier: string;
+    removedReason: RemovedReason;
+}
+
 interface ClaimedButton {
     buttonIdentifier: string;
     channelSecret: string;
-    previousChannelSecret?: string;
+    revokedChannelSecrets: string[];
 }
+
+const buttonReferenceFor = (
+    householdIdentifier: string,
+    buttonIdentifier: string,
+) =>
+    firestore.doc(
+        `households/${householdIdentifier}/buttons/${buttonIdentifier}`,
+    );
+
+const buttonSecretReferenceFor = (buttonIdentifier: string) =>
+    firestore.doc(`buttonSecrets/${buttonIdentifier}`);
+
+const findButtonsToRemove = async (
+    transaction: Transaction,
+    householdIdentifier: string,
+    previousOwner: DocumentSnapshot,
+): Promise<ButtonToRemove[]> => {
+    const previousHouseholdIdentifier: string | undefined =
+        previousOwner.get("householdIdentifier");
+    const previousButtonIdentifier: string | undefined =
+        previousOwner.get("buttonIdentifier");
+    const isSameHousehold = previousHouseholdIdentifier === householdIdentifier;
+    const currentButtons = await transaction.get(
+        firestore
+            .collection(`households/${householdIdentifier}/buttons`)
+            .where("removed", "==", false),
+    );
+    const buttonsToRemove: ButtonToRemove[] = currentButtons.docs
+        .filter((button) =>
+            !isSameHousehold || button.id !== previousButtonIdentifier)
+        .map((button) => ({
+            householdIdentifier,
+            buttonIdentifier: button.id,
+            removedReason: "replaced",
+        }));
+
+    if (previousHouseholdIdentifier && previousButtonIdentifier &&
+        !isSameHousehold) {
+        const previousButton = await transaction.get(
+            buttonReferenceFor(
+                previousHouseholdIdentifier,
+                previousButtonIdentifier,
+            ),
+        );
+
+        if (previousButton.get("removed") === false) {
+            buttonsToRemove.push({
+                householdIdentifier: previousHouseholdIdentifier,
+                buttonIdentifier: previousButtonIdentifier,
+                removedReason: "claimedElsewhere",
+            });
+        }
+    }
+
+    return buttonsToRemove;
+};
 
 const claimButton = (
     metadata: ClaimMetadata,
@@ -26,63 +95,96 @@ const claimButton = (
         const { householdIdentifier } = metadata;
         const { hardwareAddress, firmwareVersion } = claimRequest;
         const hardwareReference = firestore.doc(`hardware/${hardwareAddress}`);
-        const hardware = await transaction.get(hardwareReference);
-        const channelSecret = createSecretToken();
+        const previousOwner = await transaction.get(hardwareReference);
+        const reusedButtonIdentifier: string | undefined =
+            previousOwner.get("householdIdentifier") === householdIdentifier ?
+                previousOwner.get("buttonIdentifier") :
+                undefined;
+        const buttonsToRemove = await findButtonsToRemove(
+            transaction,
+            householdIdentifier,
+            previousOwner,
+        );
+        const buttonIdentifiersToRevoke = [
+            ...buttonsToRemove.map((button) => button.buttonIdentifier),
+            ...(reusedButtonIdentifier ? [reusedButtonIdentifier] : []),
+        ];
+        const buttonSecretsToRevoke = await Promise.all(
+            buttonIdentifiersToRevoke.map((buttonIdentifier) =>
+                transaction.get(buttonSecretReferenceFor(buttonIdentifier))),
+        );
+        const householdsLosingAButton = [
+            ...new Set(buttonsToRemove.map((button) =>
+                button.householdIdentifier)),
+        ];
+        const ringingCalls = await Promise.all(
+            householdsLosingAButton.map((affectedHouseholdIdentifier) =>
+                findRingingCall(transaction, affectedHouseholdIdentifier)),
+        );
 
-        if (hardware.get("householdIdentifier") === householdIdentifier) {
-            const buttonIdentifier: string = hardware.get("buttonIdentifier");
-            const buttonSecretReference = firestore.doc(
-                `buttonSecrets/${buttonIdentifier}`,
-            );
-            const buttonSecret = await transaction.get(buttonSecretReference);
-
+        for (const button of buttonsToRemove) {
             transaction.update(
-                firestore.doc(
-                    `households/${householdIdentifier}` +
-                    `/buttons/${buttonIdentifier}`,
+                buttonReferenceFor(
+                    button.householdIdentifier,
+                    button.buttonIdentifier,
                 ),
                 {
-                    firmwareVersion,
-                    removed: false,
-                    removedReason: FieldValue.delete(),
-                    removedAt: FieldValue.delete(),
+                    removed: true,
+                    removedReason: button.removedReason,
+                    removedAt: FieldValue.serverTimestamp(),
                 },
             );
-            transaction.set(buttonSecretReference, {
-                channelSecret,
-                hardwareAddress,
-                householdIdentifier,
-            });
-
-            return {
-                buttonIdentifier,
-                channelSecret,
-                previousChannelSecret: buttonSecret.get("channelSecret"),
-            };
         }
 
-        const buttonReference = firestore
-            .collection(`households/${householdIdentifier}/buttons`)
-            .doc();
-        const buttonIdentifier = buttonReference.id;
+        for (const ringingCall of ringingCalls) {
+            if (ringingCall) {
+                cancelRingingCall(transaction, ringingCall);
+            }
+        }
 
-        transaction.create(buttonReference, {
-            hardwareAddress,
-            firmwareVersion,
-            removed: false,
-            createdAt: FieldValue.serverTimestamp(),
-        });
-        transaction.set(firestore.doc(`buttonSecrets/${buttonIdentifier}`), {
+        const channelSecret = createSecretToken();
+        const buttonIdentifier = reusedButtonIdentifier ??
+            firestore
+                .collection(`households/${householdIdentifier}/buttons`)
+                .doc().id;
+        const buttonReference = buttonReferenceFor(
+            householdIdentifier,
+            buttonIdentifier,
+        );
+
+        if (reusedButtonIdentifier) {
+            transaction.update(buttonReference, {
+                firmwareVersion,
+                removed: false,
+                removedReason: FieldValue.delete(),
+                removedAt: FieldValue.delete(),
+            });
+        } else {
+            transaction.create(buttonReference, {
+                hardwareAddress,
+                firmwareVersion,
+                removed: false,
+                createdAt: FieldValue.serverTimestamp(),
+            });
+            transaction.set(hardwareReference, {
+                householdIdentifier,
+                buttonIdentifier,
+            });
+        }
+
+        transaction.set(buttonSecretReferenceFor(buttonIdentifier), {
             channelSecret,
             hardwareAddress,
             householdIdentifier,
         });
-        transaction.set(hardwareReference, {
-            householdIdentifier,
-            buttonIdentifier,
-        });
 
-        return { buttonIdentifier, channelSecret };
+        return {
+            buttonIdentifier,
+            channelSecret,
+            revokedChannelSecrets: buttonSecretsToRevoke
+                .map((buttonSecret) => buttonSecret.get("channelSecret"))
+                .filter(Boolean),
+        };
     });
 
 const openChannel = async (
@@ -90,7 +192,7 @@ const openChannel = async (
     metadata: ClaimMetadata,
     claimedButton: ClaimedButton,
 ) => {
-    const { buttonIdentifier, channelSecret, previousChannelSecret } =
+    const { buttonIdentifier, channelSecret, revokedChannelSecrets } =
         claimedButton;
     const updates: Record<string, unknown> = {
         [`deviceMap/${channelSecret}`]: {
@@ -100,9 +202,9 @@ const openChannel = async (
         [`claims/${claimToken}/response`]: { channelSecret },
     };
 
-    if (previousChannelSecret) {
-        updates[`deviceMap/${previousChannelSecret}`] = null;
-        updates[`devices/${previousChannelSecret}`] = null;
+    for (const revokedChannelSecret of revokedChannelSecrets) {
+        updates[`deviceMap/${revokedChannelSecret}`] = null;
+        updates[`devices/${revokedChannelSecret}`] = null;
     }
 
     await realtimeDatabase.ref().update(updates);
