@@ -1,0 +1,9 @@
+profiles:
+  seizon:
+    fqbn: arduino:megaavr:uno2018:mode=off
+    platforms:
+      - platform: arduino:megaavr (1.8.8)
+    libraries:
+      - ArduinoBLE (1.2.2)
+
+default_profile: seizon
