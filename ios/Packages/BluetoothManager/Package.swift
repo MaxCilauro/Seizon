@@ -15,10 +15,11 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "BluetoothManager",
-            swiftSettings: [
-                .defaultIsolation(MainActor.self),
-            ]
+            name: "BluetoothManager"
+        ),
+        .testTarget(
+            name: "BluetoothManagerTests",
+            dependencies: ["BluetoothManager"]
         ),
     ]
 )
