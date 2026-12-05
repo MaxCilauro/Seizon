@@ -10,6 +10,15 @@ CLAUDE.local.md
 mvp-specs.md
 specs.md
 
+# iOS (Xcode and Swift Package Manager)
+ios/**/xcuserdata/
+ios/**/DerivedData/
+ios/**/.build/
+ios/build/
+ios/**/*.ipa
+ios/**/*.dSYM
+ios/**/*.dSYM.zip
+
 # Firebase
 firebase/.firebase/
 .dataconnect
