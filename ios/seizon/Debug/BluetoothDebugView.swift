@@ -33,9 +33,7 @@ struct BluetoothDebugView: View {
                     }
 
                     Button("Add button") {
-                        Task {
-                            await viewModel.addButton()
-                        }
+                        viewModel.addButton()
                     }
                     .disabled(!viewModel.canAddButton)
 

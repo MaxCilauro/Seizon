@@ -12,6 +12,7 @@ import BluetoothManager
 final class BluetoothDebugViewModel {
 
     private(set) var pickerError: (any Error)?
+    private(set) var isRequestingPicker = false
     private(set) var peripheralConnection: PeripheralConnection?
     private(set) var logEntries: [BluetoothDebugLogEntry] = []
 
@@ -36,7 +37,7 @@ final class BluetoothDebugViewModel {
     }
 
     var canAddButton: Bool {
-        bluetoothAccessorySetup.isActivated
+        bluetoothAccessorySetup.isActivated && !isRequestingPicker
     }
 
     var canConnect: Bool {
@@ -54,17 +55,17 @@ final class BluetoothDebugViewModel {
         self.bluetoothAccessorySetup = bluetoothAccessorySetup
     }
 
-    func addButton() async {
-        pickerError = nil
+    func addButton() {
+        guard canAddButton else {
+            return
+        }
 
-        do {
-            try await bluetoothAccessorySetup.showPicker(
-                name: "Seizon button",
-                productImage: .buttonPickerImage,
-                serviceIdentifier: ButtonProtocolIdentifiers.service
-            )
-        } catch {
-            pickerError = error
+        pickerError = nil
+        isRequestingPicker = true
+
+        Task {
+            await showPicker()
+            isRequestingPicker = false
         }
     }
 
@@ -82,6 +83,18 @@ final class BluetoothDebugViewModel {
 
     func logConnectionState() {
         log("State: \(connectionStateText)")
+    }
+
+    private func showPicker() async {
+        do {
+            try await bluetoothAccessorySetup.showPicker(
+                name: "Seizon button",
+                productImage: .buttonPickerImage,
+                serviceIdentifier: ButtonProtocolIdentifiers.service
+            )
+        } catch {
+            pickerError = error
+        }
     }
 
     private func log(_ message: String) {
