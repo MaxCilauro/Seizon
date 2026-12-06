@@ -9,7 +9,7 @@ import CoreBluetooth
 
 @MainActor
 @Observable
-public final class PeripheralConnection {
+public final class PeripheralConnection: NSObject, @MainActor CBPeripheralDelegate {
 
     public var peripheralIdentifier: UUID {
         peripheral.identifier
@@ -20,11 +20,24 @@ public final class PeripheralConnection {
 
     private let peripheral: CBPeripheral
     private let centralManager: CBCentralManager
+    private let serviceIdentifier: CBUUID
+    private let characteristicIdentifiers: [CBUUID]
+    private var characteristics: [CBUUID: CBCharacteristic] = [:]
 
-    init(peripheral: CBPeripheral, centralManager: CBCentralManager) {
+    init(
+        peripheral: CBPeripheral,
+        centralManager: CBCentralManager,
+        serviceIdentifier: CBUUID,
+        characteristicIdentifiers: [CBUUID]
+    ) {
         self.peripheral = peripheral
         self.centralManager = centralManager
+        self.serviceIdentifier = serviceIdentifier
+        self.characteristicIdentifiers = characteristicIdentifiers
         peripheralName = peripheral.name
+
+        super.init()
+        peripheral.delegate = self
     }
 
     public func disconnect() {
@@ -33,12 +46,61 @@ public final class PeripheralConnection {
             state = .disconnected(.requested)
             centralManager.cancelPeripheralConnection(peripheral)
 
-        case .connected:
-            state = .disconnecting
+        case .discovering, .ready:
+            state = .disconnecting(.requested)
             centralManager.cancelPeripheralConnection(peripheral)
 
         case .disconnecting, .disconnected:
             break
         }
+    }
+
+    func didConnect() {
+        peripheralName = peripheral.name
+        state = .discovering
+        peripheral.discoverServices([serviceIdentifier])
+    }
+
+    public func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: (any Error)?) {
+        guard state == .discovering else {
+            return
+        }
+
+        let service = peripheral.services?.first { service in
+            service.uuid == serviceIdentifier
+        }
+
+        guard error == nil, let service else {
+            failDiscovery()
+            return
+        }
+
+        peripheral.discoverCharacteristics(characteristicIdentifiers, for: service)
+    }
+
+    public func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: (any Error)?) {
+        guard state == .discovering, service.uuid == serviceIdentifier else {
+            return
+        }
+
+        for characteristic in service.characteristics ?? [] {
+            characteristics[characteristic.uuid] = characteristic
+        }
+
+        let foundAllCharacteristics = characteristicIdentifiers.allSatisfy { characteristicIdentifier in
+            characteristics[characteristicIdentifier] != nil
+        }
+
+        guard error == nil, foundAllCharacteristics else {
+            failDiscovery()
+            return
+        }
+
+        state = .ready
+    }
+
+    private func failDiscovery() {
+        state = .disconnecting(.discoveryFailed)
+        centralManager.cancelPeripheralConnection(peripheral)
     }
 }

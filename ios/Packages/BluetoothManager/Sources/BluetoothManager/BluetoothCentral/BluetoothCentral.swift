@@ -9,23 +9,23 @@ import CoreBluetooth
 
 @MainActor
 @Observable
-public final class BluetoothCentral {
+public final class BluetoothCentral: NSObject, @MainActor CBCentralManagerDelegate {
 
     public private(set) var availability = CBManagerState.unknown
 
-    private let centralManager: CBCentralManager
-    private let centralManagerDelegateAdapter: CentralManagerDelegateAdapter
+    private let centralManager = CBCentralManager(delegate: nil, queue: .main)
     private var peripheralConnections: [UUID: PeripheralConnection] = [:]
 
-    public init() {
-        let delegateAdapter = CentralManagerDelegateAdapter()
-
-        centralManagerDelegateAdapter = delegateAdapter
-        centralManager = CBCentralManager(delegate: delegateAdapter, queue: .main)
-        delegateAdapter.bluetoothCentral = self
+    public override init() {
+        super.init()
+        centralManager.delegate = self
     }
 
-    public func connect(toPeripheralWithIdentifier peripheralIdentifier: UUID) throws -> PeripheralConnection {
+    public func connect(
+        toPeripheralWithIdentifier peripheralIdentifier: UUID,
+        discoveringService serviceIdentifier: CBUUID,
+        characteristics characteristicIdentifiers: [CBUUID]
+    ) throws -> PeripheralConnection {
         if let peripheralConnection = peripheralConnections[peripheralIdentifier], !peripheralConnection.state.isDisconnected {
             return peripheralConnection
         }
@@ -38,7 +38,12 @@ public final class BluetoothCentral {
             throw BluetoothCentralError.peripheralNotFound
         }
 
-        let peripheralConnection = PeripheralConnection(peripheral: peripheral, centralManager: centralManager)
+        let peripheralConnection = PeripheralConnection(
+            peripheral: peripheral,
+            centralManager: centralManager,
+            serviceIdentifier: serviceIdentifier,
+            characteristicIdentifiers: characteristicIdentifiers
+        )
 
         peripheralConnections[peripheralIdentifier] = peripheralConnection
         centralManager.connect(peripheral)
@@ -46,8 +51,8 @@ public final class BluetoothCentral {
         return peripheralConnection
     }
 
-    func didUpdateAvailability(_ availability: CBManagerState) {
-        self.availability = availability
+    public func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        availability = central.state
 
         guard availability != .poweredOn else {
             return
@@ -58,17 +63,16 @@ public final class BluetoothCentral {
         }
     }
 
-    func didConnect(_ peripheral: CBPeripheral) {
+    public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         guard let peripheralConnection = peripheralConnections[peripheral.identifier], peripheralConnection.state == .connecting else {
             centralManager.cancelPeripheralConnection(peripheral)
             return
         }
 
-        peripheralConnection.peripheralName = peripheral.name
-        peripheralConnection.state = .connected
+        peripheralConnection.didConnect()
     }
 
-    func didFailToConnect(_ peripheral: CBPeripheral) {
+    public func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: (any Error)?) {
         guard let peripheralConnection = peripheralConnections[peripheral.identifier], peripheralConnection.state == .connecting else {
             return
         }
@@ -76,7 +80,7 @@ public final class BluetoothCentral {
         peripheralConnection.state = .disconnected(.connectionFailed)
     }
 
-    func didDisconnect(_ peripheral: CBPeripheral) {
+    public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: (any Error)?) {
         guard let peripheralConnection = peripheralConnections[peripheral.identifier] else {
             return
         }
@@ -85,11 +89,11 @@ public final class BluetoothCentral {
         case .connecting:
             peripheralConnection.state = .disconnected(.connectionFailed)
 
-        case .connected:
+        case .discovering, .ready:
             peripheralConnection.state = .disconnected(.connectionLost)
 
-        case .disconnecting:
-            peripheralConnection.state = .disconnected(.requested)
+        case .disconnecting(let disconnectionReason):
+            peripheralConnection.state = .disconnected(disconnectionReason)
 
         case .disconnected:
             break

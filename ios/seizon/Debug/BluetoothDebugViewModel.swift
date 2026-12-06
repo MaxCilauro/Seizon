@@ -71,7 +71,11 @@ final class BluetoothDebugViewModel {
 
     func connect(toPeripheralWithIdentifier peripheralIdentifier: UUID) {
         do {
-            peripheralConnection = try bluetoothCentral.connect(toPeripheralWithIdentifier: peripheralIdentifier)
+            peripheralConnection = try bluetoothCentral.connect(
+                toPeripheralWithIdentifier: peripheralIdentifier,
+                discoveringService: ButtonProtocolIdentifiers.service,
+                characteristics: ButtonProtocolIdentifiers.characteristics
+            )
         } catch {
             log("Connection failed: \(error.text)")
         }
@@ -146,11 +150,14 @@ private extension PeripheralConnectionState {
         case .connecting:
             "connecting"
 
-        case .connected:
-            "connected"
+        case .discovering:
+            "discovering"
 
-        case .disconnecting:
-            "disconnecting"
+        case .ready:
+            "ready"
+
+        case .disconnecting(let disconnectionReason):
+            "disconnecting (\(disconnectionReason.text))"
 
         case .disconnected(let disconnectionReason):
             "disconnected (\(disconnectionReason.text))"
@@ -167,6 +174,9 @@ private extension DisconnectionReason {
 
         case .connectionFailed:
             "connectionFailed"
+
+        case .discoveryFailed:
+            "discoveryFailed"
 
         case .connectionLost:
             "connectionLost"

@@ -6,8 +6,9 @@
 public enum PeripheralConnectionState: Equatable, Sendable {
 
     case connecting
-    case connected
-    case disconnecting
+    case discovering
+    case ready
+    case disconnecting(DisconnectionReason)
     case disconnected(DisconnectionReason)
 
     public var isDisconnected: Bool {
