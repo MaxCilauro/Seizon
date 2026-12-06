@@ -55,6 +55,18 @@ public final class PeripheralConnection: NSObject, @MainActor CBPeripheralDelega
         }
     }
 
+    public func write(_ data: Data, to characteristicIdentifier: CBUUID) throws {
+        guard state == .ready else {
+            throw PeripheralConnectionError.notReady
+        }
+
+        guard let characteristic = characteristics[characteristicIdentifier] else {
+            throw PeripheralConnectionError.characteristicNotDiscovered
+        }
+
+        peripheral.writeValue(data, for: characteristic, type: .withResponse)
+    }
+
     func didConnect() {
         peripheralName = peripheral.name
         state = .discovering

@@ -16,6 +16,8 @@ final class BluetoothDebugViewModel {
     private(set) var peripheralConnection: PeripheralConnection?
     private(set) var logEntries: [BluetoothDebugLogEntry] = []
 
+    var windowMinutes: UInt8 = 1
+
     var availabilityText: String {
         bluetoothCentral.availability.text
     }
@@ -38,6 +40,10 @@ final class BluetoothDebugViewModel {
 
     var canAddButton: Bool {
         bluetoothAccessorySetup.isActivated && !isRequestingPicker
+    }
+
+    var canSendCommands: Bool {
+        peripheralConnection?.state == .ready
     }
 
     var canConnect: Bool {
@@ -85,6 +91,14 @@ final class BluetoothDebugViewModel {
         peripheralConnection?.disconnect()
     }
 
+    func requestPress() {
+        send(.request(windowMinutes: windowMinutes))
+    }
+
+    func cancelOrStopAlert() {
+        send(.cancelOrStopAlert)
+    }
+
     func logConnectionState() {
         log("State: \(connectionStateText)")
     }
@@ -98,6 +112,19 @@ final class BluetoothDebugViewModel {
             )
         } catch {
             pickerError = error
+        }
+    }
+
+    private func send(_ buttonCommand: ButtonCommand) {
+        guard let peripheralConnection else {
+            return
+        }
+
+        do {
+            try peripheralConnection.write(buttonCommand.data, to: ButtonProtocolIdentifiers.callCommand)
+            log("Sent \(buttonCommand.text)")
+        } catch {
+            log("Send failed: \(error.text)")
         }
     }
 
@@ -183,6 +210,19 @@ private extension DisconnectionReason {
 
         case .bluetoothUnavailable:
             "bluetoothUnavailable"
+        }
+    }
+}
+
+private extension ButtonCommand {
+
+    var text: String {
+        switch self {
+        case .request(let windowMinutes):
+            "request (\(windowMinutes) min)"
+
+        case .cancelOrStopAlert:
+            "cancelOrStopAlert"
         }
     }
 }

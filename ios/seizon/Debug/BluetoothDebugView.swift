@@ -7,7 +7,7 @@ import SwiftUI
 
 struct BluetoothDebugView: View {
 
-    let viewModel: BluetoothDebugViewModel
+    @Bindable var viewModel: BluetoothDebugViewModel
 
     var body: some View {
         NavigationStack {
@@ -56,6 +56,19 @@ struct BluetoothDebugView: View {
                         }
                     }
                 }
+
+                Section("Commands") {
+                    Stepper("Window: \(viewModel.windowMinutes) min", value: $viewModel.windowMinutes, in: 1...240)
+
+                    Button("Request press") {
+                        viewModel.requestPress()
+                    }
+
+                    Button("Cancel or stop alert", role: .destructive) {
+                        viewModel.cancelOrStopAlert()
+                    }
+                }
+                .disabled(!viewModel.canSendCommands)
 
                 Section("Log") {
                     ForEach(viewModel.logEntries) { logEntry in
