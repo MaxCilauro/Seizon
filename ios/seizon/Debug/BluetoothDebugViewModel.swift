@@ -12,6 +12,8 @@ import BluetoothManager
 final class BluetoothDebugViewModel {
 
     private(set) var pickerError: (any Error)?
+    private(set) var peripheralConnection: PeripheralConnection?
+    private(set) var logEntries: [BluetoothDebugLogEntry] = []
 
     var availabilityText: String {
         bluetoothCentral.availability.text
@@ -23,6 +25,18 @@ final class BluetoothDebugViewModel {
 
     var pickerErrorText: String? {
         pickerError?.text
+    }
+
+    var connectionStateText: String {
+        peripheralConnection?.state.text ?? "Not connected"
+    }
+
+    var peripheralNameText: String? {
+        peripheralConnection?.peripheralNameText
+    }
+
+    var canConnect: Bool {
+        peripheralConnection?.state.isDisconnected ?? true
     }
 
     private let bluetoothCentral: BluetoothCentral
@@ -53,6 +67,28 @@ final class BluetoothDebugViewModel {
             pickerError = error
         }
     }
+
+    func connect(toPeripheralWithIdentifier peripheralIdentifier: UUID) {
+        do {
+            peripheralConnection = try bluetoothCentral.connect(toPeripheralWithIdentifier: peripheralIdentifier)
+        } catch {
+            log("Connection failed: \(error.text)")
+        }
+    }
+
+    func disconnect() {
+        peripheralConnection?.disconnect()
+    }
+
+    func logConnectionState() {
+        log("State: \(connectionStateText)")
+    }
+
+    private func log(_ message: String) {
+        let logEntry = BluetoothDebugLogEntry(date: .now, message: message)
+
+        logEntries.insert(logEntry, at: 0)
+    }
 }
 
 private extension CBManagerState {
@@ -79,6 +115,51 @@ private extension CBManagerState {
 
         @unknown default:
             "unknown (\(rawValue))"
+        }
+    }
+}
+
+private extension PeripheralConnection {
+
+    var peripheralNameText: String {
+        peripheralName ?? "No name"
+    }
+}
+
+private extension PeripheralConnectionState {
+
+    var text: String {
+        switch self {
+        case .connecting:
+            "connecting"
+
+        case .connected:
+            "connected"
+
+        case .disconnecting:
+            "disconnecting"
+
+        case .disconnected(let disconnectionReason):
+            "disconnected (\(disconnectionReason.text))"
+        }
+    }
+}
+
+private extension DisconnectionReason {
+
+    var text: String {
+        switch self {
+        case .requested:
+            "requested"
+
+        case .connectionFailed:
+            "connectionFailed"
+
+        case .connectionLost:
+            "connectionLost"
+
+        case .bluetoothUnavailable:
+            "bluetoothUnavailable"
         }
     }
 }
