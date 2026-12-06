@@ -35,6 +35,10 @@ final class BluetoothDebugViewModel {
         peripheralConnection?.peripheralNameText
     }
 
+    var canAddButton: Bool {
+        bluetoothAccessorySetup.isActivated
+    }
+
     var canConnect: Bool {
         peripheralConnection?.state.isDisconnected ?? true
     }
@@ -48,10 +52,6 @@ final class BluetoothDebugViewModel {
     ) {
         self.bluetoothCentral = bluetoothCentral
         self.bluetoothAccessorySetup = bluetoothAccessorySetup
-    }
-
-    func activateAccessorySetup() async {
-        await bluetoothAccessorySetup.activate()
     }
 
     func addButton() async {

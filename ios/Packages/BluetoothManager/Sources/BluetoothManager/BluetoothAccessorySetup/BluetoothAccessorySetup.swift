@@ -12,39 +12,21 @@ import AccessorySetupKit
 @Observable
 public final class BluetoothAccessorySetup {
 
+    public private(set) var isActivated = false
     public private(set) var peripheralIdentifiers: [UUID] = []
 
     private let session = ASAccessorySession()
-    private var sessionState = AccessorySessionState.inactive
-    private var activationContinuations: [CheckedContinuation<Void, Never>] = []
 
-    public init() {}
+    public init() {
+        session.activate(on: .main) { [weak self] event in
+            MainActor.assumeIsolated {
+                self?.handle(event)
+            }
+        }
+    }
 
     deinit {
         session.invalidate()
-    }
-
-    public func activate() async {
-        switch sessionState {
-        case .activated, .invalidated:
-            return
-
-        case .activating:
-            break
-
-        case .inactive:
-            sessionState = .activating
-
-            session.activate(on: .main) { [weak self] event in
-                MainActor.assumeIsolated {
-                    self?.handle(event)
-                }
-            }
-        }
-
-        await withCheckedContinuation { continuation in
-            activationContinuations.append(continuation)
-        }
     }
 
     public func showPicker(
@@ -52,9 +34,7 @@ public final class BluetoothAccessorySetup {
         productImage: UIImage,
         serviceIdentifier: CBUUID
     ) async throws {
-        await activate()
-
-        guard sessionState == .activated else {
+        guard isActivated else {
             throw BluetoothAccessorySetupError.sessionNotActive
         }
 
@@ -78,16 +58,14 @@ public final class BluetoothAccessorySetup {
     private func handle(_ event: ASAccessoryEvent) {
         switch event.eventType {
         case .activated:
-            sessionState = .activated
+            isActivated = true
             publishPeripheralIdentifiers()
-            resumeActivationContinuations()
 
         case .accessoryAdded, .accessoryChanged, .accessoryRemoved:
             publishPeripheralIdentifiers()
 
         case .invalidated:
-            sessionState = .invalidated
-            resumeActivationContinuations()
+            isActivated = false
 
         default:
             break
@@ -98,14 +76,6 @@ public final class BluetoothAccessorySetup {
         peripheralIdentifiers = session.accessories.compactMap { accessory in
             accessory.bluetoothIdentifier
         }
-    }
-
-    private func resumeActivationContinuations() {
-        for continuation in activationContinuations {
-            continuation.resume()
-        }
-
-        activationContinuations = []
     }
 }
 

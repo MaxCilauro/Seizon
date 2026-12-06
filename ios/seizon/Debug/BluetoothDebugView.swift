@@ -37,6 +37,7 @@ struct BluetoothDebugView: View {
                             await viewModel.addButton()
                         }
                     }
+                    .disabled(!viewModel.canAddButton)
 
                     if let pickerErrorText = viewModel.pickerErrorText {
                         Text(pickerErrorText)
@@ -72,9 +73,6 @@ struct BluetoothDebugView: View {
                 }
             }
             .navigationTitle("Bluetooth")
-            .task {
-                await viewModel.activateAccessorySetup()
-            }
             .onChange(of: viewModel.connectionStateText) {
                 viewModel.logConnectionState()
             }
