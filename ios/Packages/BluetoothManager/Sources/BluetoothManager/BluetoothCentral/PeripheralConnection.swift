@@ -17,6 +17,7 @@ public final class PeripheralConnection: NSObject, @MainActor CBPeripheralDelega
 
     public internal(set) var peripheralName: String?
     public internal(set) var state = PeripheralConnectionState.connecting
+    public private(set) var characteristicValues: [CBUUID: Data] = [:]
 
     private let peripheral: CBPeripheral
     private let centralManager: CBCentralManager
@@ -108,7 +109,37 @@ public final class PeripheralConnection: NSObject, @MainActor CBPeripheralDelega
             return
         }
 
+        for characteristicIdentifier in characteristicIdentifiers {
+            guard let characteristic = characteristics[characteristicIdentifier] else {
+                continue
+            }
+
+            if characteristic.properties.contains(.notify) {
+                peripheral.setNotifyValue(true, for: characteristic)
+            }
+
+            if characteristic.properties.contains(.read) {
+                peripheral.readValue(for: characteristic)
+            }
+        }
+
         state = .ready
+    }
+
+    public func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: (any Error)?) {
+        guard error != nil, state == .ready else {
+            return
+        }
+
+        failDiscovery()
+    }
+
+    public func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: (any Error)?) {
+        guard error == nil, let value = characteristic.value else {
+            return
+        }
+
+        characteristicValues[characteristic.uuid] = value
     }
 
     private func failDiscovery() {

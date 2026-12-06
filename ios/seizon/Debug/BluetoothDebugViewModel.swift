@@ -42,12 +42,40 @@ final class BluetoothDebugViewModel {
         bluetoothAccessorySetup.isActivated && !isRequestingPicker
     }
 
-    var canSendCommands: Bool {
-        peripheralConnection?.state == .ready
+    var callStatusText: String {
+        callStatus?.text ?? "unknown"
+    }
+
+    var buttonEventText: String? {
+        buttonEvent?.text
+    }
+
+    var canRequestPress: Bool {
+        callStatus?.state == .idle
+    }
+
+    var canCancelOrStopAlert: Bool {
+        callStatus?.state == .ringing || callStatus?.state == .alerting
     }
 
     var canConnect: Bool {
         peripheralConnection?.state.isDisconnected ?? true
+    }
+
+    private var callStatus: CallStatus? {
+        guard let peripheralConnection, peripheralConnection.state == .ready else {
+            return nil
+        }
+
+        return peripheralConnection.characteristicValues[ButtonProtocolIdentifiers.callStatus].flatMap { value in
+            CallStatus(data: value)
+        }
+    }
+
+    private var buttonEvent: ButtonEvent? {
+        peripheralConnection?.characteristicValues[ButtonProtocolIdentifiers.buttonEvent].flatMap { value in
+            ButtonEvent(data: value)
+        }
     }
 
     private let bluetoothCentral: BluetoothCentral
@@ -101,6 +129,18 @@ final class BluetoothDebugViewModel {
 
     func logConnectionState() {
         log("State: \(connectionStateText)")
+    }
+
+    func logCallStatus() {
+        log("Call status: \(callStatusText)")
+    }
+
+    func logButtonEvent() {
+        guard let buttonEventText else {
+            return
+        }
+
+        log("Button event: \(buttonEventText)")
     }
 
     private func showPicker() async {
@@ -223,6 +263,48 @@ private extension ButtonCommand {
 
         case .cancelOrStopAlert:
             "cancelOrStopAlert"
+        }
+    }
+}
+
+private extension CallStatus {
+
+    var text: String {
+        switch state {
+        case .idle:
+            "idle"
+
+        case .ringing:
+            "ringing (\(remainingSeconds) s left)"
+
+        case .alerting:
+            "alerting"
+        }
+    }
+}
+
+private extension ButtonEvent {
+
+    var text: String {
+        "\(eventType.text) #\(sequence) (\(responseSeconds) s)"
+    }
+}
+
+private extension ButtonEventType {
+
+    var text: String {
+        switch self {
+        case .answered:
+            "answered"
+
+        case .pressed:
+            "pressed"
+
+        case .expired:
+            "expired"
+
+        case .cancelled:
+            "cancelled"
         }
     }
 }
