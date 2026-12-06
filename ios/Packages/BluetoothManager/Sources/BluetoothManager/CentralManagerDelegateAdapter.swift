@@ -5,7 +5,8 @@
 
 import CoreBluetooth
 
-final class CentralManagerDelegateAdapter: NSObject, CBCentralManagerDelegate {
+@MainActor
+final class CentralManagerDelegateAdapter: NSObject, @MainActor CBCentralManagerDelegate {
 
     var stateDidUpdate: ((CBManagerState) -> Void)?
 

@@ -3,40 +3,26 @@
 //  BluetoothManager
 //
 
-import Dispatch
+import Observation
 import CoreBluetooth
 
-public actor BluetoothCentral {
+@MainActor
+@Observable
+public final class BluetoothCentral {
 
-    public nonisolated var availability: CBManagerState {
-        availabilityBroadcaster.currentValue
-    }
+    public private(set) var availability = CBManagerState.unknown
 
-    public nonisolated var availabilityUpdates: AsyncStream<CBManagerState> {
-        availabilityBroadcaster.makeStream()
-    }
-
-    public nonisolated var unownedExecutor: UnownedSerialExecutor {
-        queue.asUnownedSerialExecutor()
-    }
-
-    private let queue: DispatchSerialQueue
     private let centralManager: CBCentralManager
     private let centralManagerDelegateAdapter: CentralManagerDelegateAdapter
-    private let availabilityBroadcaster: AsyncStreamBroadcaster<CBManagerState>
 
     public init() {
-        let queue = DispatchSerialQueue(label: "BluetoothManager.BluetoothCentral")
-        let broadcaster = AsyncStreamBroadcaster(initialValue: CBManagerState.unknown)
         let delegateAdapter = CentralManagerDelegateAdapter()
 
-        delegateAdapter.stateDidUpdate = { state in
-            broadcaster.broadcast(state)
-        }
-
-        self.queue = queue
-        availabilityBroadcaster = broadcaster
         centralManagerDelegateAdapter = delegateAdapter
-        centralManager = CBCentralManager(delegate: delegateAdapter, queue: queue)
+        centralManager = CBCentralManager(delegate: delegateAdapter, queue: .main)
+
+        delegateAdapter.stateDidUpdate = { [weak self] state in
+            self?.availability = state
+        }
     }
 }

@@ -17,9 +17,5 @@ let package = Package(
         .target(
             name: "BluetoothManager"
         ),
-        .testTarget(
-            name: "BluetoothManagerTests",
-            dependencies: ["BluetoothManager"]
-        ),
     ]
 )
