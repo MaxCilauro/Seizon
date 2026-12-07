@@ -51,6 +51,17 @@
     },
     "Call" : {},
     "Cancel or stop alert" : {},
+    "cancelCallAction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel call"
+          }
+        }
+      }
+    },
     "connectedStatus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -112,6 +123,61 @@
       }
     },
     "Request press" : {},
+    "requestPressAction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request press now"
+          }
+        }
+      }
+    },
+    "responseWindowHelp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–240 · default 15"
+          }
+        }
+      }
+    },
+    "responseWindowInvalidMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number from 1 to 240."
+          }
+        }
+      }
+    },
+    "responseWindowLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Response window (minutes)"
+          }
+        }
+      }
+    },
+    "ringingStatus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringing"
+          }
+        }
+      }
+    },
     "searchingStatus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -147,7 +213,29 @@
         }
       }
     },
-    "Window: %u min" : {}
+    "waitingForPressTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a press"
+          }
+        }
+      }
+    },
+    "Window: %u min" : {},
+    "windowEndsMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window ends at %1$@ · %2$lld min"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }

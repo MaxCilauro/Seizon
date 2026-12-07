@@ -17,14 +17,30 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 16)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background {
-                AmbientBackground()
+                AmbientBackground(tone: viewModel.cardState.ambientTone)
             }
             .navigationTitle(.homeTitle)
         }
     }
 }
 
+private extension HomeCardState {
+
+    var ambientTone: AmbientTone {
+        switch self {
+        case .ringing:
+            .green
+
+        case .starting, .notSetUp, .bluetoothOff, .searching, .idle:
+            .neutral
+        }
+    }
+}
+
 #Preview {
-    HomeView(viewModel: HomeViewModel(buttonConnection: ButtonConnection()))
+    let buttonConnection = ButtonConnection()
+
+    HomeView(viewModel: HomeViewModel(buttonConnection: buttonConnection, callService: CallService(buttonConnection: buttonConnection)))
 }

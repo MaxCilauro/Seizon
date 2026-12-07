@@ -7,17 +7,20 @@ import SwiftUI
 
 struct AmbientBackground: View {
 
+    var tone = AmbientTone.neutral
+
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
             Color(.systemGroupedBackground)
 
-            ambientGlow(color: Color(hexadecimal: 0xC9DAFF), center: UnitPoint(x: 0.15, y: 0.08))
-            ambientGlow(color: Color(hexadecimal: 0xFFD9C7), center: UnitPoint(x: 0.95, y: 0.30))
-            ambientGlow(color: Color(hexadecimal: 0xD8D1FF), center: UnitPoint(x: 0.30, y: 0.95))
+            ambientGlow(color: tone.glowColors.topLeading, center: UnitPoint(x: 0.15, y: 0.08))
+            ambientGlow(color: tone.glowColors.trailing, center: UnitPoint(x: 0.95, y: 0.30))
+            ambientGlow(color: tone.glowColors.bottom, center: UnitPoint(x: 0.30, y: 0.95))
         }
         .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.9), value: tone)
         .accessibilityHidden(true)
     }
 
@@ -32,6 +35,19 @@ struct AmbientBackground: View {
             startRadiusFraction: 0,
             endRadiusFraction: 0.5
         )
+    }
+}
+
+private extension AmbientTone {
+
+    var glowColors: (topLeading: Color, trailing: Color, bottom: Color) {
+        switch self {
+        case .neutral:
+            (Color(hexadecimal: 0xC9DAFF), Color(hexadecimal: 0xFFD9C7), Color(hexadecimal: 0xD8D1FF))
+
+        case .green:
+            (Color(hexadecimal: 0xB9F0CF), Color(hexadecimal: 0xD6F5C4), Color(hexadecimal: 0xC4E8FF))
+        }
     }
 }
 

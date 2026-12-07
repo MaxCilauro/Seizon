@@ -67,6 +67,14 @@ final class ButtonConnection {
         )
     }
 
+    func send(_ buttonCommand: ButtonCommand) throws {
+        guard let peripheralConnection else {
+            throw PeripheralConnectionError.notReady
+        }
+
+        try peripheralConnection.write(buttonCommand.data, to: GATTIdentifiers.callCommand)
+    }
+
     func enterForeground() {
         isInForeground = true
     }

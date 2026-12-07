@@ -23,5 +23,7 @@ struct RootView: View {
 }
 
 #Preview {
-    RootView(homeViewModel: HomeViewModel(buttonConnection: ButtonConnection()))
+    let buttonConnection = ButtonConnection()
+
+    RootView(homeViewModel: HomeViewModel(buttonConnection: buttonConnection, callService: CallService(buttonConnection: buttonConnection)))
 }
