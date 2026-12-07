@@ -69,6 +69,28 @@
         }
       }
     },
+    "allFilter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "answeredAfterDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answered after %@"
+          }
+        }
+      }
+    },
     "answeredLateTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -151,6 +173,17 @@
       }
     },
     "Connection" : {},
+    "connectionLostDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection lost"
+          }
+        }
+      }
+    },
     "Disconnect" : {},
     "expiredTitle" : {
       "extractionState" : "manual",
@@ -185,6 +218,17 @@
         }
       }
     },
+    "lastPressMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last press: %@"
+          }
+        }
+      }
+    },
     "Log" : {},
     "lookingForYourButtonMessage" : {
       "extractionState" : "manual",
@@ -199,6 +243,17 @@
     },
     "Name" : {},
     "No button added" : {},
+    "noActivityMatchesFilterMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activity matches this filter."
+          }
+        }
+      }
+    },
     "noActivityYetMessage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -217,6 +272,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No press in time"
+          }
+        }
+      }
+    },
+    "noPressWithinDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No press within %lld min"
+          }
+        }
+      }
+    },
+    "pressedAfterRequestDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressed %@ after the request"
+          }
+        }
+      }
+    },
+    "pressedOutsideACallDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressed outside a call"
           }
         }
       }
@@ -299,6 +387,17 @@
         }
       }
     },
+    "showAllAction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all"
+          }
+        }
+      }
+    },
     "State" : {},
     "Status" : {},
     "stopAlertAction" : {
@@ -308,6 +407,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop alert"
+          }
+        }
+      }
+    },
+    "stoppedFromTheAppDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped from the app"
           }
         }
       }
@@ -335,6 +445,28 @@
       }
     },
     "Window: %u min" : {},
+    "windowConnectionLostDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min window · Connection lost"
+          }
+        }
+      }
+    },
+    "windowDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min window"
+          }
+        }
+      }
+    },
     "windowEndedMessage" : {
       "extractionState" : "manual",
       "localizations" : {

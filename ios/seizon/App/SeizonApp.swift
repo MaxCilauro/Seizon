@@ -18,10 +18,10 @@ struct SeizonApp: App {
     @State private var homeViewModel: HomeViewModel
 
     init() {
-        let modelContainer = ModelContainer.history()
+        let modelContainer = ModelContainer.activity()
         let buttonConnection = ButtonConnection()
-        let historyStore = HistoryStore(modelContainer: modelContainer)
-        let callService = CallService(buttonConnection: buttonConnection, historyStore: historyStore)
+        let activityStore = ActivityStore(modelContainer: modelContainer)
+        let callService = CallService(buttonConnection: buttonConnection, activityStore: activityStore)
 
         self.modelContainer = modelContainer
         _buttonConnection = State(initialValue: buttonConnection)

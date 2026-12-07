@@ -91,11 +91,11 @@ extension HomeViewModel {
 
     static var preview: HomeViewModel {
         let buttonConnection = ButtonConnection()
-        let historyStore = HistoryStore(modelContainer: .inMemoryHistory)
+        let activityStore = ActivityStore(modelContainer: .inMemoryActivity)
 
         return HomeViewModel(
             buttonConnection: buttonConnection,
-            callService: CallService(buttonConnection: buttonConnection, historyStore: historyStore)
+            callService: CallService(buttonConnection: buttonConnection, activityStore: activityStore)
         )
     }
 }

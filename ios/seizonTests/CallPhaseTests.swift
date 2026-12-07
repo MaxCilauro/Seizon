@@ -96,7 +96,7 @@ struct CallPhaseTests {
 
         let callPhase = CallPhase.inCall(ringingCall, .ringing).next(after: callEndingEvent)
 
-        #expect(HistoryEntry(callStatus: nil, callPhase: callPhase, receivedDate: receivedDate) == nil)
+        #expect(ActivityChange(callStatus: nil, callPhase: callPhase, receivedDate: receivedDate) == nil)
     }
 
     private func buttonEvent(type: UInt8) -> ButtonEvent? {

@@ -1,5 +1,5 @@
 //
-//  ModelContainerHistoryTests.swift
+//  ModelContainerActivityTests.swift
 //  seizonTests
 //
 
@@ -10,7 +10,7 @@ import Foundation
 @testable import seizon
 
 @MainActor
-struct ModelContainerHistoryTests {
+struct ModelContainerActivityTests {
 
     @Test func damagedStoreIsReplacedWithAWorkingOne() throws {
         let storeDirectory = URL.temporaryDirectory.appending(path: UUID().uuidString)
@@ -23,14 +23,14 @@ struct ModelContainerHistoryTests {
             try? FileManager.default.removeItem(at: storeDirectory)
         }
 
-        let modelContainer = ModelContainer.history(modelConfiguration: ModelConfiguration(url: storeURL))
+        let modelContainer = ModelContainer.activity(modelConfiguration: ModelConfiguration(url: storeURL))
 
-        modelContainer.mainContext.insert(HistoryEntry(date: .now, kind: .buttonPressed))
+        modelContainer.mainContext.insert(ButtonPress(date: .now))
         try modelContainer.mainContext.save()
 
-        let storedEntries = try modelContainer.mainContext.fetch(FetchDescriptor<HistoryEntry>())
+        let storedButtonPresses = try modelContainer.mainContext.fetch(FetchDescriptor<ButtonPress>())
 
         #expect(modelContainer.configurations.first?.isStoredInMemoryOnly == false)
-        #expect(storedEntries.count == 1)
+        #expect(storedButtonPresses.count == 1)
     }
 }

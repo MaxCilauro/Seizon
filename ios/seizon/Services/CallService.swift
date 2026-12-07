@@ -12,11 +12,11 @@ final class CallService {
     private(set) var callPhase = CallPhase.waitingForButton
 
     private let buttonConnection: ButtonConnection
-    private let historyStore: HistoryStore
+    private let activityStore: ActivityStore
 
-    init(buttonConnection: ButtonConnection, historyStore: HistoryStore) {
+    init(buttonConnection: ButtonConnection, activityStore: ActivityStore) {
         self.buttonConnection = buttonConnection
-        self.historyStore = historyStore
+        self.activityStore = activityStore
 
         Task {
             await followButton()
@@ -58,16 +58,16 @@ final class CallService {
     }
 
     private func handle(_ buttonEvent: ButtonEvent, receivedDate: Date) {
-        if let historyEntry = HistoryEntry(buttonEvent: buttonEvent, callPhase: callPhase, receivedDate: receivedDate) {
-            historyStore.add(historyEntry)
+        if let activityChange = ActivityChange(buttonEvent: buttonEvent, callPhase: callPhase, receivedDate: receivedDate) {
+            activityStore.apply(activityChange)
         }
 
         callPhase = callPhase.next(after: buttonEvent)
     }
 
     private func update(for callStatus: CallStatus?, receivedDate: Date) {
-        if let historyEntry = HistoryEntry(callStatus: callStatus, callPhase: callPhase, receivedDate: receivedDate) {
-            historyStore.add(historyEntry)
+        if let activityChange = ActivityChange(callStatus: callStatus, callPhase: callPhase, receivedDate: receivedDate) {
+            activityStore.apply(activityChange)
         }
 
         callPhase = callPhase.next(after: callStatus, receivedDate: receivedDate)

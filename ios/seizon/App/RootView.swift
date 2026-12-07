@@ -25,5 +25,5 @@ struct RootView: View {
 
 #Preview {
     RootView(homeViewModel: .preview)
-        .modelContainer(for: HistoryEntry.self, inMemory: true)
+        .modelContainer(.inMemoryActivity)
 }

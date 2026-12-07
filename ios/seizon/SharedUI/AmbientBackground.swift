@@ -11,6 +11,10 @@ struct AmbientBackground: View {
 
     @Environment(\.colorScheme) private var colorScheme
 
+    private var glowOpacity: Double {
+        colorScheme == .dark ? 0.3 : 1
+    }
+
     var body: some View {
         ZStack {
             Color(.systemGroupedBackground)
@@ -22,10 +26,6 @@ struct AmbientBackground: View {
         .ignoresSafeArea()
         .animation(.easeInOut(duration: 0.9), value: tone)
         .accessibilityHidden(true)
-    }
-
-    private var glowOpacity: Double {
-        colorScheme == .dark ? 0.3 : 1
     }
 
     private func ambientGlow(color: Color, center: UnitPoint) -> some View {
