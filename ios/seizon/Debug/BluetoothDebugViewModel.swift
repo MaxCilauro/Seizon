@@ -67,13 +67,13 @@ final class BluetoothDebugViewModel {
             return nil
         }
 
-        return peripheralConnection.characteristicValues[ButtonProtocolIdentifiers.callStatus].flatMap { value in
+        return peripheralConnection.characteristicValues[GATTIdentifiers.callStatus].flatMap { value in
             CallStatus(data: value)
         }
     }
 
     private var buttonEvent: ButtonEvent? {
-        peripheralConnection?.characteristicValues[ButtonProtocolIdentifiers.buttonEvent].flatMap { value in
+        peripheralConnection?.characteristicValues[GATTIdentifiers.buttonEvent].flatMap { value in
             ButtonEvent(data: value)
         }
     }
@@ -107,8 +107,8 @@ final class BluetoothDebugViewModel {
         do {
             peripheralConnection = try bluetoothCentral.connect(
                 toPeripheralWithIdentifier: peripheralIdentifier,
-                discoveringService: ButtonProtocolIdentifiers.service,
-                characteristics: ButtonProtocolIdentifiers.characteristics
+                discoveringService: GATTIdentifiers.service,
+                characteristics: GATTIdentifiers.characteristics
             )
         } catch {
             log("Connection failed: \(error.text)")
@@ -148,7 +148,7 @@ final class BluetoothDebugViewModel {
             try await bluetoothAccessorySetup.showPicker(
                 name: "Seizon button",
                 productImage: .buttonPickerImage,
-                serviceIdentifier: ButtonProtocolIdentifiers.service
+                serviceIdentifier: GATTIdentifiers.service
             )
         } catch {
             pickerError = error
@@ -161,7 +161,7 @@ final class BluetoothDebugViewModel {
         }
 
         do {
-            try peripheralConnection.write(buttonCommand.data, to: ButtonProtocolIdentifiers.callCommand)
+            try peripheralConnection.write(buttonCommand.data, to: GATTIdentifiers.callCommand)
             log("Sent \(buttonCommand.text)")
         } catch {
             log("Send failed: \(error.text)")

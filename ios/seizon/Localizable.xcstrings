@@ -1,0 +1,63 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Accessory" : {
+
+    },
+    "Add button" : {
+
+    },
+    "Availability" : {
+
+    },
+    "Bluetooth" : {
+
+    },
+    "Button" : {
+
+    },
+    "Call" : {
+
+    },
+    "Cancel or stop alert" : {
+
+    },
+    "Connection" : {
+
+    },
+    "Disconnect" : {
+
+    },
+    "History" : {
+
+    },
+    "Home" : {
+
+    },
+    "Log" : {
+
+    },
+    "Name" : {
+
+    },
+    "No activity yet." : {
+
+    },
+    "No button added" : {
+
+    },
+    "Request press" : {
+
+    },
+    "State" : {
+
+    },
+    "Status" : {
+
+    },
+    "Window: %u min" : {
+
+    }
+  },
+  "version" : "1.0"
+}

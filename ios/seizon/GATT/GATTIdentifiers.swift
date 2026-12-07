@@ -1,11 +1,11 @@
 //
-//  ButtonProtocolIdentifiers.swift
+//  GATTIdentifiers.swift
 //  seizon
 //
 
 import CoreBluetooth
 
-enum ButtonProtocolIdentifiers {
+enum GATTIdentifiers {
 
     static let service = CBUUID(string: "5A1E0000-6B7C-4D2E-9F3A-1C2B3D4E5F60")
     static let deviceInformation = CBUUID(string: "5A1E0001-6B7C-4D2E-9F3A-1C2B3D4E5F60")
