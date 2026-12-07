@@ -12,12 +12,14 @@ final class CallService {
     private(set) var callPhase = CallPhase.waitingForButton
 
     private let buttonConnection: ButtonConnection
+    private let historyStore: HistoryStore
 
-    init(buttonConnection: ButtonConnection) {
+    init(buttonConnection: ButtonConnection, historyStore: HistoryStore) {
         self.buttonConnection = buttonConnection
+        self.historyStore = historyStore
 
         Task {
-            await followCallStatus()
+            await followButton()
         }
     }
 
@@ -33,16 +35,47 @@ final class CallService {
         try? buttonConnection.send(.cancelOrStopAlert)
     }
 
-    private func followCallStatus() async {
-        let callStatusUpdates = Observations {
-            self.buttonConnection.callStatus
+    private func followButton() async {
+        let buttonUpdates = Observations {
+            ButtonUpdate(callStatus: self.buttonConnection.callStatus, buttonEvent: self.buttonConnection.buttonEvent)
         }
 
-        var previousCallStatus: CallStatus?
+        var previousButtonUpdate = ButtonUpdate(callStatus: nil, buttonEvent: nil)
 
-        for await callStatus in callStatusUpdates where callStatus != previousCallStatus {
-            previousCallStatus = callStatus
-            callPhase = callPhase.next(after: callStatus, receivedDate: .now)
+        for await buttonUpdate in buttonUpdates where buttonUpdate != previousButtonUpdate {
+            let receivedDate = Date.now
+
+            if let buttonEvent = buttonUpdate.buttonEvent, buttonEvent != previousButtonUpdate.buttonEvent {
+                handle(buttonEvent, receivedDate: receivedDate)
+            }
+
+            if buttonUpdate.callStatus != previousButtonUpdate.callStatus {
+                update(for: buttonUpdate.callStatus, receivedDate: receivedDate)
+            }
+
+            previousButtonUpdate = buttonUpdate
         }
     }
+
+    private func handle(_ buttonEvent: ButtonEvent, receivedDate: Date) {
+        if let historyEntry = HistoryEntry(buttonEvent: buttonEvent, callPhase: callPhase, receivedDate: receivedDate) {
+            historyStore.add(historyEntry)
+        }
+
+        callPhase = callPhase.next(after: buttonEvent)
+    }
+
+    private func update(for callStatus: CallStatus?, receivedDate: Date) {
+        if let historyEntry = HistoryEntry(callStatus: callStatus, callPhase: callPhase, receivedDate: receivedDate) {
+            historyStore.add(historyEntry)
+        }
+
+        callPhase = callPhase.next(after: callStatus, receivedDate: receivedDate)
+    }
+}
+
+private struct ButtonUpdate: Equatable, Sendable {
+
+    let callStatus: CallStatus?
+    let buttonEvent: ButtonEvent?
 }

@@ -43,7 +43,5 @@ private extension HomeCardState {
 }
 
 #Preview {
-    let buttonConnection = ButtonConnection()
-
-    HomeView(viewModel: HomeViewModel(buttonConnection: buttonConnection, callService: CallService(buttonConnection: buttonConnection)))
+    HomeView(viewModel: .preview)
 }

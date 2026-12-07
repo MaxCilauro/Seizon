@@ -4,20 +4,26 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct SeizonApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
 
+    private let modelContainer: ModelContainer
+
     @State private var buttonConnection: ButtonConnection
     @State private var callService: CallService
     @State private var homeViewModel: HomeViewModel
 
     init() {
+        let modelContainer = ModelContainer.history()
         let buttonConnection = ButtonConnection()
-        let callService = CallService(buttonConnection: buttonConnection)
+        let historyStore = HistoryStore(modelContainer: modelContainer)
+        let callService = CallService(buttonConnection: buttonConnection, historyStore: historyStore)
 
+        self.modelContainer = modelContainer
         _buttonConnection = State(initialValue: buttonConnection)
         _callService = State(initialValue: callService)
         _homeViewModel = State(initialValue: HomeViewModel(buttonConnection: buttonConnection, callService: callService))
@@ -27,6 +33,7 @@ struct SeizonApp: App {
         WindowGroup {
             RootView(homeViewModel: homeViewModel)
         }
+        .modelContainer(modelContainer)
         .onChange(of: scenePhase, initial: true) {
             switch scenePhase {
             case .active:

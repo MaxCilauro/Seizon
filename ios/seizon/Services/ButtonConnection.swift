@@ -26,12 +26,14 @@ final class ButtonConnection {
     }
 
     var callStatus: CallStatus? {
-        guard let peripheralConnection, peripheralConnection.state == .ready else {
-            return nil
-        }
-
-        return peripheralConnection.characteristicValues[GATTIdentifiers.callStatus].flatMap { value in
+        readyValue(of: GATTIdentifiers.callStatus).flatMap { value in
             CallStatus(data: value)
+        }
+    }
+
+    var buttonEvent: ButtonEvent? {
+        readyValue(of: GATTIdentifiers.buttonEvent).flatMap { value in
+            ButtonEvent(data: value)
         }
     }
 
@@ -81,6 +83,14 @@ final class ButtonConnection {
 
     func enterBackground() {
         isInForeground = false
+    }
+
+    private func readyValue(of characteristicIdentifier: CBUUID) -> Data? {
+        guard let peripheralConnection, peripheralConnection.state == .ready else {
+            return nil
+        }
+
+        return peripheralConnection.characteristicValues[characteristicIdentifier]
     }
 
     private func keepConnectionUpToDate() async {

@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct RootView: View {
 
@@ -23,7 +24,6 @@ struct RootView: View {
 }
 
 #Preview {
-    let buttonConnection = ButtonConnection()
-
-    RootView(homeViewModel: HomeViewModel(buttonConnection: buttonConnection, callService: CallService(buttonConnection: buttonConnection)))
+    RootView(homeViewModel: .preview)
+        .modelContainer(for: HistoryEntry.self, inMemory: true)
 }

@@ -52,9 +52,7 @@ private extension HomeCardState {
 }
 
 #Preview {
-    let buttonConnection = ButtonConnection()
-
-    ButtonCard(viewModel: HomeViewModel(buttonConnection: buttonConnection, callService: CallService(buttonConnection: buttonConnection)))
+    ButtonCard(viewModel: .preview)
         .padding()
         .background {
             AmbientBackground()

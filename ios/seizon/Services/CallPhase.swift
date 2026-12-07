@@ -33,4 +33,17 @@ enum CallPhase: Equatable {
             return .inCall(activeCall, .alerting)
         }
     }
+
+    func next(after buttonEvent: ButtonEvent) -> CallPhase {
+        switch (buttonEvent.eventType, self) {
+        case (.answered, .inCall(_, .ringing)), (.cancelled, .inCall(_, .ringing)), (.pressed, .inCall(_, .alerting)):
+            return .idle
+
+        case (.expired, .inCall(let activeCall, .ringing)):
+            return .inCall(activeCall, .alerting)
+
+        default:
+            return self
+        }
+    }
 }

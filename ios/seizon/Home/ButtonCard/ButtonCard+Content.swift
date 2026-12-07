@@ -51,8 +51,6 @@ extension ButtonCard {
 }
 
 #Preview {
-    let buttonConnection = ButtonConnection()
-
-    ButtonCard.Content(viewModel: HomeViewModel(buttonConnection: buttonConnection, callService: CallService(buttonConnection: buttonConnection)))
+    ButtonCard.Content(viewModel: .preview)
         .padding()
 }

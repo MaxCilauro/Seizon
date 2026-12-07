@@ -58,6 +58,39 @@
         }
       }
     },
+    "alertStoppedTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert stopped"
+          }
+        }
+      }
+    },
+    "answeredLateTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answered late"
+          }
+        }
+      }
+    },
+    "answeredTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answered"
+          }
+        }
+      }
+    },
     "Availability" : {},
     "Bluetooth" : {},
     "buttonCardTitle" : {
@@ -67,6 +100,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Button"
+          }
+        }
+      }
+    },
+    "buttonPressedTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Button pressed"
           }
         }
       }
@@ -84,6 +128,17 @@
         }
       }
     },
+    "cancelledTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        }
+      }
+    },
     "connectedStatus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -97,6 +152,17 @@
     },
     "Connection" : {},
     "Disconnect" : {},
+    "expiredTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        }
+      }
+    },
     "historyTitle" : {
       "extractionState" : "manual",
       "localizations" : {

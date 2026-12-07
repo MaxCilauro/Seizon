@@ -62,6 +62,47 @@ struct CallPhaseTests {
         #expect(callPhase.next(after: alertingStatus, receivedDate: receivedDate) == callPhase)
     }
 
+    @Test(arguments: [UInt8(0x01), 0x04])
+    func answeredOrCancelledEventEndsTheRingingCall(eventType: UInt8) throws {
+        let callEndingEvent = try #require(buttonEvent(type: eventType))
+
+        #expect(CallPhase.inCall(ringingCall, .ringing).next(after: callEndingEvent) == .idle)
+    }
+
+    @Test func expiredEventMovesTheCallToAlerting() throws {
+        let expiredEvent = try #require(buttonEvent(type: 0x03))
+
+        #expect(CallPhase.inCall(ringingCall, .ringing).next(after: expiredEvent) == .inCall(ringingCall, .alerting))
+    }
+
+    @Test func pressedEventStopsTheAlert() throws {
+        let pressedEvent = try #require(buttonEvent(type: 0x02))
+
+        #expect(CallPhase.inCall(ringingCall, .alerting).next(after: pressedEvent) == .idle)
+    }
+
+    @Test(arguments: [UInt8(0x01), 0x02, 0x03, 0x04])
+    func eventOutsideItsCallStageIsIgnored(eventType: UInt8) throws {
+        let event = try #require(buttonEvent(type: eventType))
+
+        for callPhase in [CallPhase.idle, .waitingForButton] {
+            #expect(callPhase.next(after: event) == callPhase)
+        }
+    }
+
+    @Test(arguments: [UInt8(0x01), 0x04])
+    func connectionLossAfterACallEndingEventRecordsNothing(eventType: UInt8) throws {
+        let callEndingEvent = try #require(buttonEvent(type: eventType))
+
+        let callPhase = CallPhase.inCall(ringingCall, .ringing).next(after: callEndingEvent)
+
+        #expect(HistoryEntry(callStatus: nil, callPhase: callPhase, receivedDate: receivedDate) == nil)
+    }
+
+    private func buttonEvent(type: UInt8) -> ButtonEvent? {
+        ButtonEvent(data: Data([type, 0x01, 0x00, 0x00]))
+    }
+
     private func callStatus(state: UInt8, remainingSeconds: UInt16) -> CallStatus? {
         CallStatus(data: Data([state, UInt8(remainingSeconds & 0xFF), UInt8(remainingSeconds >> 8)]))
     }

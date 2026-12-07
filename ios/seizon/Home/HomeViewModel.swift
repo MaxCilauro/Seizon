@@ -86,3 +86,16 @@ final class HomeViewModel {
         callService.cancelOrStopAlert()
     }
 }
+
+extension HomeViewModel {
+
+    static var preview: HomeViewModel {
+        let buttonConnection = ButtonConnection()
+        let historyStore = HistoryStore(modelContainer: .inMemoryHistory)
+
+        return HomeViewModel(
+            buttonConnection: buttonConnection,
+            callService: CallService(buttonConnection: buttonConnection, historyStore: historyStore)
+        )
+    }
+}
