@@ -9,7 +9,7 @@ import Observation
 @Observable
 final class CallService {
 
-    private(set) var activeCall: ActiveCall?
+    private(set) var callPhase = CallPhase.waitingForButton
 
     private let buttonConnection: ButtonConnection
 
@@ -26,17 +26,7 @@ final class CallService {
             return
         }
 
-        do {
-            try buttonConnection.send(.request(windowMinutes: UInt8(windowMinutes)))
-
-            activeCall = ActiveCall(
-                requestDate: .now,
-                windowMinutes: windowMinutes,
-                windowEndDate: .now.addingTimeInterval(TimeInterval(windowMinutes * 60))
-            )
-        } catch {
-            activeCall = nil
-        }
+        try? buttonConnection.send(.request(windowMinutes: UInt8(windowMinutes)))
     }
 
     func cancelOrStopAlert() {
@@ -52,37 +42,7 @@ final class CallService {
 
         for await callStatus in callStatusUpdates where callStatus != previousCallStatus {
             previousCallStatus = callStatus
-            update(for: callStatus)
+            callPhase = callPhase.next(after: callStatus, receivedDate: .now)
         }
-    }
-
-    private func update(for callStatus: CallStatus?) {
-        guard let callStatus else {
-            activeCall = nil
-            return
-        }
-
-        switch callStatus.state {
-        case .idle:
-            activeCall = nil
-
-        case .ringing:
-            updateWindowEnd(remainingSeconds: Int(callStatus.remainingSeconds))
-
-        case .alerting:
-            break
-        }
-    }
-
-    private func updateWindowEnd(remainingSeconds: Int) {
-        let windowEndDate = Date.now.addingTimeInterval(TimeInterval(remainingSeconds))
-        let windowMinutes = activeCall?.windowMinutes ?? (remainingSeconds + 59) / 60
-        let requestDate = activeCall?.requestDate ?? windowEndDate.addingTimeInterval(-TimeInterval(windowMinutes * 60))
-
-        activeCall = ActiveCall(
-            requestDate: requestDate,
-            windowMinutes: windowMinutes,
-            windowEndDate: windowEndDate
-        )
     }
 }

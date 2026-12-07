@@ -30,22 +30,18 @@ final class HomeViewModel {
             return .bluetoothOff
         }
 
-        guard let callStatus = buttonConnection.callStatus else {
+        switch callService.callPhase {
+        case .waitingForButton:
             return .searching
-        }
 
-        switch (callStatus.state, callService.activeCall) {
-        case (.idle, _):
+        case .idle:
             return .idle
 
-        case (.ringing, let activeCall?):
-            return .ringing(windowEndDate: activeCall.windowEndDate, windowMinutes: activeCall.windowMinutes)
+        case .inCall(let activeCall, .ringing):
+            return .ringing(activeCall)
 
-        case (.alerting, let activeCall?):
-            return .alerting(windowEndDate: activeCall.windowEndDate, windowMinutes: activeCall.windowMinutes)
-
-        case (.ringing, nil), (.alerting, nil):
-            return .searching
+        case .inCall(let activeCall, .alerting):
+            return .alerting(activeCall)
         }
     }
 

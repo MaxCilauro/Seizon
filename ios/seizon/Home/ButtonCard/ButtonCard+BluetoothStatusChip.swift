@@ -42,10 +42,12 @@ extension ButtonCard {
 }
 
 #Preview {
+    let activeCall = ActiveCall(requestDate: .now, windowMinutes: 15, windowEndDate: .now.addingTimeInterval(15 * 60))
+
     VStack {
         ButtonCard.BluetoothStatusChip(cardState: .searching)
         ButtonCard.BluetoothStatusChip(cardState: .idle)
-        ButtonCard.BluetoothStatusChip(cardState: .ringing(windowEndDate: .now, windowMinutes: 15))
-        ButtonCard.BluetoothStatusChip(cardState: .alerting(windowEndDate: .now, windowMinutes: 15))
+        ButtonCard.BluetoothStatusChip(cardState: .ringing(activeCall))
+        ButtonCard.BluetoothStatusChip(cardState: .alerting(activeCall))
     }
 }

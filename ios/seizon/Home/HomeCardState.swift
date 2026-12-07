@@ -3,8 +3,6 @@
 //  seizon
 //
 
-import Foundation
-
 enum HomeCardState: Equatable {
 
     case starting
@@ -12,6 +10,6 @@ enum HomeCardState: Equatable {
     case bluetoothOff
     case searching
     case idle
-    case ringing(windowEndDate: Date, windowMinutes: Int)
-    case alerting(windowEndDate: Date, windowMinutes: Int)
+    case ringing(ActiveCall)
+    case alerting(ActiveCall)
 }

@@ -36,13 +36,13 @@ extension ButtonCard {
                     viewModel.requestPress()
                 }
 
-            case .ringing(let windowEndDate, let windowMinutes):
-                RingingContent(windowEndDate: windowEndDate, windowMinutes: windowMinutes) {
+            case .ringing(let activeCall):
+                RingingContent(windowEndDate: activeCall.windowEndDate, windowMinutes: activeCall.windowMinutes) {
                     viewModel.cancelCall()
                 }
 
-            case .alerting(let windowEndDate, let windowMinutes):
-                AlertContent(windowEndDate: windowEndDate, windowMinutes: windowMinutes) {
+            case .alerting(let activeCall):
+                AlertContent(windowEndDate: activeCall.windowEndDate, windowMinutes: activeCall.windowMinutes) {
                     viewModel.stopAlert()
                 }
             }
