@@ -36,6 +36,28 @@
         }
       }
     },
+    "alertExplanationMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The button is blinking red until you stop the alert or someone presses it."
+          }
+        }
+      }
+    },
+    "alertStatus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert"
+          }
+        }
+      }
+    },
     "Availability" : {},
     "Bluetooth" : {},
     "buttonCardTitle" : {
@@ -122,6 +144,17 @@
         }
       }
     },
+    "noPressInTimeTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No press in time"
+          }
+        }
+      }
+    },
     "Request press" : {},
     "requestPressAction" : {
       "extractionState" : "manual",
@@ -202,6 +235,17 @@
     },
     "State" : {},
     "Status" : {},
+    "stopAlertAction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop alert"
+          }
+        }
+      }
+    },
     "turnOnBluetoothMessage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -225,6 +269,17 @@
       }
     },
     "Window: %u min" : {},
+    "windowEndedMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window ended at %1$@ · %2$lld min"
+          }
+        }
+      }
+    },
     "windowEndsMessage" : {
       "extractionState" : "manual",
       "localizations" : {

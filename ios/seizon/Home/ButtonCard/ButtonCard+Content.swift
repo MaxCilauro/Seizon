@@ -40,6 +40,11 @@ extension ButtonCard {
                 RingingContent(windowEndDate: windowEndDate, windowMinutes: windowMinutes) {
                     viewModel.cancelCall()
                 }
+
+            case .alerting(let windowEndDate, let windowMinutes):
+                AlertContent(windowEndDate: windowEndDate, windowMinutes: windowMinutes) {
+                    viewModel.stopAlert()
+                }
             }
         }
     }

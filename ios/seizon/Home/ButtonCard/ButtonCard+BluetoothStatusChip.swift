@@ -29,6 +29,11 @@ extension ButtonCard {
                     Image(systemName: "bell")
                 }
 
+            case .alerting:
+                StatusChip(title: .alertStatus, color: .red) {
+                    Image(systemName: "exclamationmark.triangle")
+                }
+
             case .starting, .notSetUp, .bluetoothOff:
                 EmptyView()
             }
@@ -41,5 +46,6 @@ extension ButtonCard {
         ButtonCard.BluetoothStatusChip(cardState: .searching)
         ButtonCard.BluetoothStatusChip(cardState: .idle)
         ButtonCard.BluetoothStatusChip(cardState: .ringing(windowEndDate: .now, windowMinutes: 15))
+        ButtonCard.BluetoothStatusChip(cardState: .alerting(windowEndDate: .now, windowMinutes: 15))
     }
 }

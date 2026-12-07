@@ -47,6 +47,9 @@ private extension AmbientTone {
 
         case .green:
             (Color(hexadecimal: 0xB9F0CF), Color(hexadecimal: 0xD6F5C4), Color(hexadecimal: 0xC4E8FF))
+
+        case .red:
+            (Color(hexadecimal: 0xFFC9C0), Color(hexadecimal: 0xFFDDB8), Color(hexadecimal: 0xFFD1E0))
         }
     }
 }

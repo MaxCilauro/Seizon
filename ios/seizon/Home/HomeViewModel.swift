@@ -34,16 +34,18 @@ final class HomeViewModel {
             return .searching
         }
 
-        switch callStatus.state {
-        case .idle, .alerting:
+        switch (callStatus.state, callService.activeCall) {
+        case (.idle, _):
             return .idle
 
-        case .ringing:
-            guard let activeCall = callService.activeCall else {
-                return .searching
-            }
-
+        case (.ringing, let activeCall?):
             return .ringing(windowEndDate: activeCall.windowEndDate, windowMinutes: activeCall.windowMinutes)
+
+        case (.alerting, let activeCall?):
+            return .alerting(windowEndDate: activeCall.windowEndDate, windowMinutes: activeCall.windowMinutes)
+
+        case (.ringing, nil), (.alerting, nil):
+            return .searching
         }
     }
 
@@ -81,6 +83,10 @@ final class HomeViewModel {
     }
 
     func cancelCall() {
+        callService.cancelOrStopAlert()
+    }
+
+    func stopAlert() {
         callService.cancelOrStopAlert()
     }
 }

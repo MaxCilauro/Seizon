@@ -7,4 +7,5 @@ enum AmbientTone {
 
     case neutral
     case green
+    case red
 }

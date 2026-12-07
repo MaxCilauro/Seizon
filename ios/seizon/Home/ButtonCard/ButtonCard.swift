@@ -42,6 +42,9 @@ private extension HomeCardState {
         case .ringing:
             .green
 
+        case .alerting:
+            .red
+
         case .starting, .notSetUp, .bluetoothOff, .searching, .idle:
             nil
         }
