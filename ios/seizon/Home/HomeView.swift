@@ -7,22 +7,24 @@ import SwiftUI
 
 struct HomeView: View {
 
+    let viewModel: HomeViewModel
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    ButtonCard()
+                    ButtonCard(viewModel: viewModel)
                 }
                 .padding(.horizontal, 16)
             }
             .background {
                 AmbientBackground()
             }
-            .navigationTitle("Home")
+            .navigationTitle(.homeTitle)
         }
     }
 }
 
 #Preview {
-    HomeView()
+    HomeView(viewModel: HomeViewModel(buttonConnection: ButtonConnection()))
 }

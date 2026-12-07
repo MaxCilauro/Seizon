@@ -1,63 +1,153 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Accessory" : {
-
+    "Accessory" : {},
+    "accessoryPickerName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seizon button"
+          }
+        }
+      }
     },
-    "Add button" : {
-
+    "Add button" : {},
+    "addYourButtonMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it plugged in and close to your phone."
+          }
+        }
+      }
     },
-    "Availability" : {
-
+    "addYourButtonTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your button"
+          }
+        }
+      }
     },
-    "Bluetooth" : {
-
+    "Availability" : {},
+    "Bluetooth" : {},
+    "buttonCardTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Button"
+          }
+        }
+      }
     },
-    "Button" : {
-
+    "Call" : {},
+    "Cancel or stop alert" : {},
+    "connectedStatus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        }
+      }
     },
-    "Call" : {
-
+    "Connection" : {},
+    "Disconnect" : {},
+    "historyTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        }
+      }
     },
-    "Cancel or stop alert" : {
-
+    "homeTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
     },
-    "Connection" : {
-
+    "Log" : {},
+    "lookingForYourButtonMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for your button…"
+          }
+        }
+      }
     },
-    "Disconnect" : {
-
+    "Name" : {},
+    "No button added" : {},
+    "noActivityYetMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activity yet."
+          }
+        }
+      }
     },
-    "History" : {
-
+    "Request press" : {},
+    "searchingStatus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching"
+          }
+        }
+      }
     },
-    "Home" : {
-
+    "setUpButtonAction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up button"
+          }
+        }
+      }
     },
-    "Log" : {
-
+    "State" : {},
+    "Status" : {},
+    "turnOnBluetoothMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Bluetooth to reach your button."
+          }
+        }
+      }
     },
-    "Name" : {
-
-    },
-    "No activity yet." : {
-
-    },
-    "No button added" : {
-
-    },
-    "Request press" : {
-
-    },
-    "State" : {
-
-    },
-    "Status" : {
-
-    },
-    "Window: %u min" : {
-
-    }
+    "Window: %u min" : {}
   },
   "version" : "1.0"
 }

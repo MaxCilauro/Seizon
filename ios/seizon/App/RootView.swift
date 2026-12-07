@@ -7,13 +7,15 @@ import SwiftUI
 
 struct RootView: View {
 
+    let homeViewModel: HomeViewModel
+
     var body: some View {
         TabView {
-            Tab("Home", systemImage: "house") {
-                HomeView()
+            Tab(.homeTitle, systemImage: "house") {
+                HomeView(viewModel: homeViewModel)
             }
 
-            Tab("History", systemImage: "clock") {
+            Tab(.historyTitle, systemImage: "clock") {
                 HistoryView()
             }
         }
@@ -21,5 +23,5 @@ struct RootView: View {
 }
 
 #Preview {
-    RootView()
+    RootView(homeViewModel: HomeViewModel(buttonConnection: ButtonConnection()))
 }

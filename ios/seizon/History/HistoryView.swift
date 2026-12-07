@@ -10,7 +10,7 @@ struct HistoryView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                Text("No activity yet.")
+                Text(.noActivityYetMessage)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 120)
@@ -18,7 +18,7 @@ struct HistoryView: View {
             .background {
                 AmbientBackground()
             }
-            .navigationTitle("History")
+            .navigationTitle(.historyTitle)
         }
     }
 }
