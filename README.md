@@ -61,8 +61,8 @@ sequenceDiagram
 ## Hardware
 
 - Arduino **Uno WiFi Rev2** (its NINA-W102 module is used only for Bluetooth)
-- A momentary push button (a 60 mm dome arcade button works well)
-- Red, green and blue 5 mm LEDs
+- A momentary push button
+- Red, green and blue LEDs
 
 The wiring and pins are in the [firmware README](firmware/README.md#wiring-42).
 
