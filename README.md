@@ -11,9 +11,7 @@ As this is a prototype, the phone and the button talk over **Bluetooth**. There 
 
 ## Demo
 
-<video src="demo/demo.mp4" controls width="480"></video>
-
-[Watch the demo video](demo/demo.mp4)
+https://github.com/user-attachments/assets/17056f29-3561-4cd0-8025-c14454a96217
 
 ## How it works
 
