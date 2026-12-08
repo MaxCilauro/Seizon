@@ -12,10 +12,19 @@ extension HistoryView {
 
         let historyRow: HistoryRow
 
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @ScaledMetric private var iconSize = 36.0
 
+        private var rowLayout: AnyLayout {
+            if dynamicTypeSize.isAccessibilitySize {
+                AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            } else {
+                AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            }
+        }
+
         var body: some View {
-            HStack(alignment: .top, spacing: 12) {
+            rowLayout {
                 Image(systemName: historyRow.content.kind.systemImage)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(historyRow.content.kind.color)
@@ -33,7 +42,7 @@ extension HistoryView {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                     TimelineView(.everyMidnight) { _ in
                         Text(historyRow.date.relativeDay)
                     }

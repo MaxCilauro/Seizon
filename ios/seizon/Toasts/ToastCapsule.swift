@@ -35,6 +35,9 @@ struct ToastCapsule: View {
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .capsule)
         .accessibilityElement(children: .combine)
+        .onAppear {
+            AccessibilityNotification.Announcement("\(String(localized: content.title)), \(String(localized: content.detail))").post()
+        }
     }
 }
 

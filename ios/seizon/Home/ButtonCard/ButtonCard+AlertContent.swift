@@ -20,13 +20,19 @@ extension ButtonCard {
                 Text(.noPressInTimeTitle)
                     .font(.title2.weight(.semibold))
 
-                Label {
+                ViewThatFits(in: .horizontal) {
+                    Label {
+                        Text(Duration.zero, format: .time(pattern: .minuteSecond))
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle")
+                    }
+
                     Text(Duration.zero, format: .time(pattern: .minuteSecond))
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle")
                 }
                 .font(.system(size: countdownFontSize, weight: .bold))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(.red)
 
                 Text(.windowEndedMessage(windowEndDate.formatted(date: .omitted, time: .shortened), windowMinutes))

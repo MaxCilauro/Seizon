@@ -1,7 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Accessory" : {},
     "accessoryPickerName" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13,7 +12,6 @@
         }
       }
     },
-    "Add button" : {},
     "addYourButtonMessage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -124,8 +122,6 @@
         }
       }
     },
-    "Availability" : {},
-    "Bluetooth" : {},
     "buttonCardTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -159,8 +155,6 @@
         }
       }
     },
-    "Call" : {},
-    "Cancel or stop alert" : {},
     "cancelCallAction" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -194,7 +188,6 @@
         }
       }
     },
-    "Connection" : {},
     "connectionLostDetail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -206,7 +199,6 @@
         }
       }
     },
-    "Disconnect" : {},
     "expiredTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -251,7 +243,6 @@
         }
       }
     },
-    "Log" : {},
     "lookingForYourButtonMessage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -263,8 +254,6 @@
         }
       }
     },
-    "Name" : {},
-    "No button added" : {},
     "noActivityMatchesFilterMessage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -331,7 +320,6 @@
         }
       }
     },
-    "Request press" : {},
     "requestPressAction" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -420,8 +408,6 @@
         }
       }
     },
-    "State" : {},
-    "Status" : {},
     "stopAlertAction" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -466,7 +452,6 @@
         }
       }
     },
-    "Window: %u min" : {},
     "windowConnectionLostDetail" : {
       "extractionState" : "manual",
       "localizations" : {

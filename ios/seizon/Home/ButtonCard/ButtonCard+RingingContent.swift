@@ -23,6 +23,8 @@ extension ButtonCard {
                 Text(timerInterval: min(Date.now, windowEndDate)...windowEndDate, countsDown: true)
                     .font(.system(size: countdownFontSize, weight: .bold))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(.green)
 
                 Text(.windowEndsMessage(windowEndDate.formatted(date: .omitted, time: .shortened), windowMinutes))

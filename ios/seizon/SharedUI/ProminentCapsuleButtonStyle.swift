@@ -14,7 +14,10 @@ struct ProminentCapsuleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
+            .multilineTextAlignment(.center)
             .foregroundStyle(.white)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 56)
             .glassEffect(.regular.tint(tint).interactive(), in: .capsule)
             .opacity(isEnabled ? 1 : 0.42)
