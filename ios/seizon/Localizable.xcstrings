@@ -113,6 +113,17 @@
         }
       }
     },
+    "answeredToastDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "after %@"
+          }
+        }
+      }
+    },
     "Availability" : {},
     "Bluetooth" : {},
     "buttonCardTitle" : {
@@ -133,6 +144,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Button pressed"
+          }
+        }
+      }
+    },
+    "buttonPressedToastDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "at %@"
           }
         }
       }

@@ -95,7 +95,11 @@ extension HomeViewModel {
 
         return HomeViewModel(
             buttonConnection: buttonConnection,
-            callService: CallService(buttonConnection: buttonConnection, activityStore: activityStore)
+            callService: CallService(
+                buttonConnection: buttonConnection,
+                activityStore: activityStore,
+                toastService: ToastService()
+            )
         )
     }
 }

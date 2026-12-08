@@ -14,7 +14,8 @@ struct CallServiceTests {
     func requestOutsideTheAllowedWindowDoesNotCrash(windowMinutes: Int) {
         let callService = CallService(
             buttonConnection: ButtonConnection(),
-            activityStore: ActivityStore(modelContainer: .inMemoryActivity)
+            activityStore: ActivityStore(modelContainer: .inMemoryActivity),
+            toastService: ToastService()
         )
 
         callService.requestPress(windowMinutes: windowMinutes)

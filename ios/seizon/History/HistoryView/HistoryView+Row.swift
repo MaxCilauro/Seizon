@@ -92,10 +92,10 @@ private extension HistoryRowContent {
     var detail: LocalizedStringResource {
         switch self {
         case .answered(let responseSeconds):
-            .answeredAfterDetail(Duration.seconds(responseSeconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated)))
+            .answeredAfterDetail(Duration.seconds(responseSeconds).formatted(.responseTime))
 
         case .answeredLate(let secondsSinceRequest):
-            .pressedAfterRequestDetail(Duration.seconds(secondsSinceRequest).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
+            .pressedAfterRequestDetail(Duration.seconds(secondsSinceRequest).formatted(.lateResponseTime))
 
         case .expired(let windowMinutes):
             .noPressWithinDetail(windowMinutes)

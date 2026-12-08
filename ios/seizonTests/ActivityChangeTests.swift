@@ -32,7 +32,7 @@ struct ActivityChangeTests {
 
         let activityChange = ActivityChange(buttonEvent: pressedEvent, callPhase: .inCall(activeCall, .alerting), receivedDate: receivedDate)
 
-        #expect(activityChange == .alertAnswered(pressDate: receivedDate))
+        #expect(activityChange == .alertAnswered(requestDate: activeCall.requestDate, pressDate: receivedDate))
     }
 
     @Test(arguments: [UInt8(0x01), 0x02])

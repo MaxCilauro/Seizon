@@ -13,10 +13,12 @@ final class CallService {
 
     private let buttonConnection: ButtonConnection
     private let activityStore: ActivityStore
+    private let toastService: ToastService
 
-    init(buttonConnection: ButtonConnection, activityStore: ActivityStore) {
+    init(buttonConnection: ButtonConnection, activityStore: ActivityStore, toastService: ToastService) {
         self.buttonConnection = buttonConnection
         self.activityStore = activityStore
+        self.toastService = toastService
 
         Task {
             await followButton()
@@ -60,6 +62,10 @@ final class CallService {
     private func handle(_ buttonEvent: ButtonEvent, receivedDate: Date) {
         if let activityChange = ActivityChange(buttonEvent: buttonEvent, callPhase: callPhase, receivedDate: receivedDate) {
             activityStore.apply(activityChange)
+
+            if let toastContent = ToastContent(activityChange: activityChange) {
+                toastService.show(toastContent)
+            }
         }
 
         callPhase = callPhase.next(after: buttonEvent)

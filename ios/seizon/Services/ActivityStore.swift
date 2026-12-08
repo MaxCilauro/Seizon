@@ -34,7 +34,7 @@ final class ActivityStore {
         case .callCancelled(let requestDate, let windowMinutes, let reason):
             modelContext.insert(Call(requestDate: requestDate, windowMinutes: windowMinutes, outcome: .cancelled(reason: reason)))
 
-        case .alertAnswered(let pressDate):
+        case .alertAnswered(_, let pressDate):
             let buttonPress = ButtonPress(date: pressDate)
 
             modelContext.insert(buttonPress)

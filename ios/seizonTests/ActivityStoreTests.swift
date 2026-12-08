@@ -43,7 +43,7 @@ struct ActivityStoreTests {
 
     @Test func alertAnsweredUpdatesTheExpiredCall() throws {
         activityStore.apply(.callExpired(requestDate: requestDate, windowMinutes: 15))
-        activityStore.apply(.alertAnswered(pressDate: pressDate))
+        activityStore.apply(.alertAnswered(requestDate: requestDate, pressDate: pressDate))
 
         let call = try #require(try storedCalls().first)
 

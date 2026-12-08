@@ -10,7 +10,7 @@ enum ActivityChange: Equatable {
     case callAnswered(requestDate: Date, windowMinutes: Int, pressDate: Date)
     case callExpired(requestDate: Date, windowMinutes: Int)
     case callCancelled(requestDate: Date, windowMinutes: Int, reason: CallEndReason)
-    case alertAnswered(pressDate: Date)
+    case alertAnswered(requestDate: Date, pressDate: Date)
     case alertStopped(stopDate: Date, reason: CallEndReason)
     case buttonPressed(pressDate: Date)
 
@@ -23,8 +23,8 @@ enum ActivityChange: Equatable {
                 pressDate: receivedDate
             )
 
-        case (.pressed, .inCall(_, .alerting)):
-            self = .alertAnswered(pressDate: receivedDate)
+        case (.pressed, .inCall(let activeCall, .alerting)):
+            self = .alertAnswered(requestDate: activeCall.requestDate, pressDate: receivedDate)
 
         case (.answered, _), (.pressed, _):
             self = .buttonPressed(pressDate: receivedDate)
