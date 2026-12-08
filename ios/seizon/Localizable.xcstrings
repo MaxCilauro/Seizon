@@ -40,7 +40,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The button is blinking red until you stop the alert or someone presses it."
+            "value" : "Switched to alert mode because no one pressed the button before the window ended."
           }
         }
       }
