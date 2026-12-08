@@ -9,6 +9,12 @@ From the app, the admin asks for a sign of life with **Request press now**. The 
 
 As this is a prototype, the phone and the button talk over **Bluetooth**. There is no server, no account and no internet connection, and everything is stored on the phone.
 
+## Demo
+
+<video src="demo/demo.mp4" controls width="480"></video>
+
+[Watch the demo video](demo/demo.mp4)
+
 ## How it works
 
 ```mermaid
